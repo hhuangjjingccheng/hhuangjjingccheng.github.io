@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="随着企业非结构化数据（用户头像、合同 PDF、音视频、日志归档）的爆炸式增长，搭建低成本、高可靠、兼容 Amazon S3 协议的对象存储服务成为架构选型的刚需。MinIO 采用 Go 语言编写，具备百万级吞吐与极简部署特性。本文系统记录 MinIO 容器化标准部署，并针对 Java SDK 在批量删除对象时的重大设计陷阱给出完整解决方案。  一、 MinIO 架构概述与双端口设计在 MinIO">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南">
+<meta property="og:url" content="http://example.com/2023/06/20/MinIO%20%E5%88%86%E5%B8%83%E5%BC%8F%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%20Java%20SDK%20%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="你好@世界">
+<meta property="og:description" content="随着企业非结构化数据（用户头像、合同 PDF、音视频、日志归档）的爆炸式增长，搭建低成本、高可靠、兼容 Amazon S3 协议的对象存储服务成为架构选型的刚需。MinIO 采用 Go 语言编写，具备百万级吞吐与极简部署特性。本文系统记录 MinIO 容器化标准部署，并针对 Java SDK 在批量删除对象时的重大设计陷阱给出完整解决方案。  一、 MinIO 架构概述与双端口设计在 MinIO">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2023-06-20T06:00:00.000Z">
+<meta property="article:modified_time" content="2026-10-21T07:19:15.247Z">
+<meta property="article:author" content="大放厥词成">
+<meta property="article:tag" content="Docker">
+<meta property="article:tag" content="Java SDK">
+<meta property="article:tag" content="MinIO">
+<meta property="article:tag" content="S3">
+<meta property="article:tag" content="对象存储">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="http://example.com/2023/06/20/MinIO%20%E5%88%86%E5%B8%83%E5%BC%8F%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%20Java%20SDK%20%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2023/06/20/MinIO%20%E5%88%86%E5%B8%83%E5%BC%8F%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%20Java%20SDK%20%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/","path":"2023/06/20/MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南/","title":"MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南 | 你好@世界</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">你好@世界</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">后人会愤怒的，不是强权，而是接受强权的人！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-resume"><a href="/resume/" rel="section"><i class="fa fa-id-card fa-fw"></i>简历</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81-MinIO-%E6%9E%B6%E6%9E%84%E6%A6%82%E8%BF%B0%E4%B8%8E%E5%8F%8C%E7%AB%AF%E5%8F%A3%E8%AE%BE%E8%AE%A1"><span class="nav-number">1.</span> <span class="nav-text">一、 MinIO 架构概述与双端口设计</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81-Docker-%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2"><span class="nav-number">2.</span> <span class="nav-text">二、 Docker 生产环境容器化部署</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81-%E7%94%9F%E4%BA%A7%E9%81%BF%E5%9D%91%EF%BC%9AJava-SDK-%E6%89%B9%E9%87%8F%E5%88%A0%E9%99%A4-removeObjects-%E6%97%A0%E6%95%88%E6%A0%B9%E5%9B%A0%E5%89%96%E6%9E%90"><span class="nav-number">3.</span> <span class="nav-text">三、 生产避坑：Java SDK 批量删除 (removeObjects) 无效根因剖析</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E6%95%85%E9%9A%9C%E8%A1%A8%E7%8E%B0"><span class="nav-number">3.1.</span> <span class="nav-text">1. 故障表现</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E6%A0%B9%E5%9B%A0%E6%B7%B1%E5%BA%A6%E5%89%96%E6%9E%90%EF%BC%88%E6%83%B0%E6%80%A7%E6%B5%81%E5%BC%8F%E8%AE%A1%E7%AE%97%EF%BC%89"><span class="nav-number">3.2.</span> <span class="nav-text">2. 根因深度剖析（惰性流式计算）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-%E6%9E%B6%E6%9E%84%E5%B8%88%E9%80%9A%E7%94%A8%E4%BF%AE%E5%A4%8D%E5%B7%A5%E5%85%B7%E7%B1%BB-MinioUtils"><span class="nav-number">3.3.</span> <span class="nav-text">3. 架构师通用修复工具类 (MinioUtils)</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81-SRE-%E6%9E%B6%E6%9E%84%E5%AE%9E%E6%88%98%E5%BB%BA%E8%AE%AE"><span class="nav-number">4.</span> <span class="nav-text">四、 SRE 架构实战建议</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">大放厥词成</p>
+  <div class="site-description" itemprop="description">人民必须当家做主！</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">53</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hhuangjjingccheng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hhuangjjingccheng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hhuangjjingccheng@gmail.com" title="E-Mail → mailto:hhuangjjingccheng@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2023/06/20/MinIO%20%E5%88%86%E5%B8%83%E5%BC%8F%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%20Java%20SDK%20%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="大放厥词成">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="你好@世界">
+      <meta itemprop="description" content="人民必须当家做主！">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南 | 你好@世界">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2023-06-20 14:00:00" itemprop="dateCreated datePublished" datetime="2023-06-20T14:00:00+08:00">2023-06-20</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-10-21 15:19:15" itemprop="dateModified" datetime="2026-10-21T15:19:15+08:00">2026-10-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8/" itemprop="url" rel="index"><span itemprop="name">对象存储</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8/MinIO/" itemprop="url" rel="index"><span itemprop="name">MinIO</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>随着企业非结构化数据（用户头像、合同 PDF、音视频、日志归档）的爆炸式增长，搭建低成本、高可靠、兼容 Amazon S3 协议的对象存储服务成为架构选型的刚需。<strong>MinIO</strong> 采用 Go 语言编写，具备百万级吞吐与极简部署特性。本文系统记录 MinIO 容器化标准部署，并针对 Java SDK 在批量删除对象时的重大设计陷阱给出完整解决方案。</p>
+<hr>
+<h3 id="一、-MinIO-架构概述与双端口设计"><a href="#一、-MinIO-架构概述与双端口设计" class="headerlink" title="一、 MinIO 架构概述与双端口设计"></a>一、 MinIO 架构概述与双端口设计</h3><p>在 MinIO 现代架构中，服务分离为两个核心通信端口：</p>
+<ol>
+<li><strong>API 端口 (默认 9000)</strong>：提供标准 S3 RESTful API 接口，供 Java&#x2F;Python SDK 及客户端上传下载文件使用。</li>
+<li><strong>Web 控制台端口 (Console，如 9001)</strong>：提供基于浏览器的可视化存储桶（Bucket）、用户秘钥（AccessKey&#x2F;SecretKey）管理界面。</li>
+</ol>
+<hr>
+<h3 id="二、-Docker-生产环境容器化部署"><a href="#二、-Docker-生产环境容器化部署" class="headerlink" title="二、 Docker 生产环境容器化部署"></a>二、 Docker 生产环境容器化部署</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 创建宿主机持久化数据与配置目录</span></span><br><span class="line"><span class="built_in">mkdir</span> -p /data/minio/data /data/minio/config</span><br><span class="line"></span><br><span class="line"><span class="comment"># 启动 MinIO 容器</span></span><br><span class="line">docker run -d   --name minio-server   --restart always   -p 9000:9000   -p 9001:9001   -e <span class="string">&quot;MINIO_ROOT_USER=admin&quot;</span>   -e <span class="string">&quot;MINIO_ROOT_PASSWORD=MinIO@RootPass2023!&quot;</span>   -v /data/minio/data:/data   -v /data/minio/config:/root/.minio   minio/minio:latest server /data --console-address <span class="string">&quot;:9001&quot;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>参数说明</strong>：</p>
+<ul>
+<li><code>--console-address &quot;:9001&quot;</code>：显式将管理控制台固定在 9001 端口，便于配置 Nginx 反向代理与防火墙开放规则。</li>
+<li>访问 <code>http://&lt;SERVER_IP&gt;:9001</code> 即可使用管理员密码登录 MinIO Console。</li>
+</ul>
+</blockquote>
+<hr>
+<h3 id="三、-生产避坑：Java-SDK-批量删除-removeObjects-无效根因剖析"><a href="#三、-生产避坑：Java-SDK-批量删除-removeObjects-无效根因剖析" class="headerlink" title="三、 生产避坑：Java SDK 批量删除 (removeObjects) 无效根因剖析"></a>三、 生产避坑：Java SDK 批量删除 (<code>removeObjects</code>) 无效根因剖析</h3><h4 id="1-故障表现"><a href="#1-故障表现" class="headerlink" title="1. 故障表现"></a>1. 故障表现</h4><p>在使用 MinIO 官方 Java SDK 提供的 <code>removeObjects(RemoveObjectsArgs)</code> 方法批量删除已废弃的文件列表时，程序执行完毕既不报错也不抛异常，<strong>但存储桶里的文件依然存在，一个都没被删除</strong>！</p>
+<h4 id="2-根因深度剖析（惰性流式计算）"><a href="#2-根因深度剖析（惰性流式计算）" class="headerlink" title="2. 根因深度剖析（惰性流式计算）"></a>2. 根因深度剖析（惰性流式计算）</h4><p>查阅 MinIO Java SDK 源码发现：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Iterable&lt;Result&lt;DeleteError&gt;&gt; results = minioClient.removeObjects(</span><br><span class="line">    RemoveObjectsArgs.builder().bucket(bucketName).objects(objects).build()</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+<p>MinIO 的 <code>removeObjects</code> 方法返回的是一个 <code>Iterable&lt;Result&lt;DeleteError&gt;&gt;</code> 迭代器对象。在底层实现中，为了优化网络 I&#x2F;O，<strong>MinIO 采用了惰性计算（Lazy Evaluation）机制</strong>。</p>
+<ul>
+<li>调用 <code>removeObjects()</code> 本身并<strong>不会立即发起 HTTP 物理请求</strong>；</li>
+<li>只有当调用方<strong>显式遍历迭代该 <code>Iterable</code> 结果集时</strong>，SDK 才会真正组装批量删除请求并向 MinIO 服务器发送！</li>
+<li>如果业务代码仅仅调用了方法，未遍历 <code>results</code>，整个批量删除操作会被直接“吞掉”，导致物理文件毫发无损！</li>
+</ul>
+<h4 id="3-架构师通用修复工具类-MinioUtils"><a href="#3-架构师通用修复工具类-MinioUtils" class="headerlink" title="3. 架构师通用修复工具类 (MinioUtils)"></a>3. 架构师通用修复工具类 (<code>MinioUtils</code>)</h4><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.common.storage.utils;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> io.minio.*;</span><br><span class="line"><span class="keyword">import</span> io.minio.messages.DeleteError;</span><br><span class="line"><span class="keyword">import</span> io.minio.messages.DeleteObject;</span><br><span class="line"><span class="keyword">import</span> org.slf4j.Logger;</span><br><span class="line"><span class="keyword">import</span> org.slf4j.LoggerFactory;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.LinkedList;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MinioUtils</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">Logger</span> <span class="variable">log</span> <span class="operator">=</span> LoggerFactory.getLogger(MinioUtils.class);</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> MinioClient minioClient;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">MinioUtils</span><span class="params">(MinioClient minioClient)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.minioClient = minioClient;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 生产级批量删除存储桶中的文件</span></span><br><span class="line"><span class="comment">     *</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> bucketName 存储桶名称</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> objectNames 文件完整路径列表 (如: &quot;2023/10/avatar.png&quot;)</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@return</span> 实际删除失败的错误信息列表 (为空表示全部删除成功)</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> List&lt;String&gt; <span class="title function_">removeObjects</span><span class="params">(String bucketName, List&lt;String&gt; objectNames)</span> &#123;</span><br><span class="line">        List&lt;String&gt; deleteErrors = <span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">        <span class="keyword">if</span> (objectNames == <span class="literal">null</span> || objectNames.isEmpty()) &#123;</span><br><span class="line">            <span class="keyword">return</span> deleteErrors;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="comment">// 1. 组装待删除对象列表</span></span><br><span class="line">            List&lt;DeleteObject&gt; objects = <span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">            <span class="keyword">for</span> (String objectName : objectNames) &#123;</span><br><span class="line">                objects.add(<span class="keyword">new</span> <span class="title class_">DeleteObject</span>(objectName));</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">            <span class="comment">// 2. 发起批量删除请求</span></span><br><span class="line">            Iterable&lt;Result&lt;DeleteError&gt;&gt; results = minioClient.removeObjects(</span><br><span class="line">                RemoveObjectsArgs.builder()</span><br><span class="line">                    .bucket(bucketName)</span><br><span class="line">                    .objects(objects)</span><br><span class="line">                    .build()</span><br><span class="line">            );</span><br><span class="line"></span><br><span class="line">            <span class="comment">// 3. 核心修复点：必须显式遍历迭代器，才能触发真正的网络 HTTP 批处理发送！</span></span><br><span class="line">            <span class="keyword">for</span> (Result&lt;DeleteError&gt; result : results) &#123;</span><br><span class="line">                <span class="type">DeleteError</span> <span class="variable">error</span> <span class="operator">=</span> result.get();</span><br><span class="line">                log.error(<span class="string">&quot;[MinIO 批量删除异常] 对象名: &#123;&#125;, 错误信息: &#123;&#125;&quot;</span>, error.objectName(), error.message());</span><br><span class="line">                deleteErrors.add(error.objectName() + <span class="string">&quot;: &quot;</span> + error.message());</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">            log.info(<span class="string">&quot;[MinIO 批量删除完成] 桶: &#123;&#125;, 提交删除数: &#123;&#125;, 失败数: &#123;&#125;&quot;</span>, </span><br><span class="line">                     bucketName, objectNames.size(), deleteErrors.size());</span><br><span class="line"></span><br><span class="line">        &#125; <span class="keyword">catch</span> (Exception e) &#123;</span><br><span class="line">            log.error(<span class="string">&quot;[MinIO 批量删除系统异常] 桶: &quot;</span> + bucketName, e);</span><br><span class="line">            deleteErrors.add(<span class="string">&quot;System Exception: &quot;</span> + e.getMessage());</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> deleteErrors;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="四、-SRE-架构实战建议"><a href="#四、-SRE-架构实战建议" class="headerlink" title="四、 SRE 架构实战建议"></a>四、 SRE 架构实战建议</h3><ol>
+<li><strong>预签名 URL (Presigned URL) 降载</strong>：对大文件上传或下载，禁止客户端将字节流推到业务后端再转存 MinIO，应由后端调用 SDK 生成有效期的 <code>getPresignedObjectUrl</code>，客户端直传 MinIO，释放微服务服务器内存与带宽压力。</li>
+<li><strong>纠删码 (Erasure Code) 与多磁盘分布</strong>：单机测试可采用单盘挂载；生产多节点部署时，MinIO 要求至少 4 块独立物理硬盘以开启分布式纠删码，允许挂掉一半磁盘仍保证数据完整可恢复。</li>
+</ol>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="大放厥词成 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="大放厥词成 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Docker/" rel="tag"># Docker</a>
+              <a href="/tags/MinIO/" rel="tag"># MinIO</a>
+              <a href="/tags/%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8/" rel="tag"># 对象存储</a>
+              <a href="/tags/Java-SDK/" rel="tag"># Java SDK</a>
+              <a href="/tags/S3/" rel="tag"># S3</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2023/04/18/Nginx%20%E4%BC%81%E4%B8%9A%E7%BA%A7%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86%E3%80%81%E5%85%A8%E7%AB%99%20HTTPS%20%E5%8A%A0%E5%AF%86%E4%B8%8E%E9%AB%98%E9%A2%91%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" rel="prev" title="Nginx 企业级反向代理、全站 HTTPS 加密与高频故障排查">
+                  <i class="fa fa-angle-left"></i> Nginx 企业级反向代理、全站 HTTPS 加密与高频故障排查
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/" rel="next" title="MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护">
+                  MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">大放厥词成</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

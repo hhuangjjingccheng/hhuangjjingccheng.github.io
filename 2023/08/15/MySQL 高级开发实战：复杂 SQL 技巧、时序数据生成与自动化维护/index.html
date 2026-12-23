@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="在企业级业务系统演进中，业务需求往往远超出常规的单表 CRUD。面对诸如按月连续日历报表补全、逗号分隔多对多查询、时区格式转化、海量数据定时分批归档等复杂挑战，具备深厚的 SQL 架构设计功底与调优经验是资深后端工程师的核心竞争力。本文精选生产实战中高频出现的复杂 SQL 解决方案。  一、 报表分析利器：动态生成当月每一天的连续日历序列1. 业务痛点制作月度销售报表或每日打卡统计时，部分日期因为">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护">
+<meta property="og:url" content="http://example.com/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/index.html">
+<meta property="og:site_name" content="你好@世界">
+<meta property="og:description" content="在企业级业务系统演进中，业务需求往往远超出常规的单表 CRUD。面对诸如按月连续日历报表补全、逗号分隔多对多查询、时区格式转化、海量数据定时分批归档等复杂挑战，具备深厚的 SQL 架构设计功底与调优经验是资深后端工程师的核心竞争力。本文精选生产实战中高频出现的复杂 SQL 解决方案。  一、 报表分析利器：动态生成当月每一天的连续日历序列1. 业务痛点制作月度销售报表或每日打卡统计时，部分日期因为">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/images/posts/mysql-sum-01.jpeg">
+<meta property="article:published_time" content="2023-08-15T07:30:00.000Z">
+<meta property="article:modified_time" content="2026-10-21T07:19:15.247Z">
+<meta property="article:author" content="大放厥词成">
+<meta property="article:tag" content="MySQL">
+<meta property="article:tag" content="SQL优化">
+<meta property="article:tag" content="复杂查询">
+<meta property="article:tag" content="数据维护">
+<meta property="article:tag" content="时序分析">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/posts/mysql-sum-01.jpeg">
+
+
+<link rel="canonical" href="http://example.com/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/","path":"2023/08/15/MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护/","title":"MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护 | 你好@世界</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">你好@世界</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">后人会愤怒的，不是强权，而是接受强权的人！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-resume"><a href="/resume/" rel="section"><i class="fa fa-id-card fa-fw"></i>简历</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81-%E6%8A%A5%E8%A1%A8%E5%88%86%E6%9E%90%E5%88%A9%E5%99%A8%EF%BC%9A%E5%8A%A8%E6%80%81%E7%94%9F%E6%88%90%E5%BD%93%E6%9C%88%E6%AF%8F%E4%B8%80%E5%A4%A9%E7%9A%84%E8%BF%9E%E7%BB%AD%E6%97%A5%E5%8E%86%E5%BA%8F%E5%88%97"><span class="nav-number">1.</span> <span class="nav-text">一、 报表分析利器：动态生成当月每一天的连续日历序列</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E4%B8%9A%E5%8A%A1%E7%97%9B%E7%82%B9"><span class="nav-number">1.1.</span> <span class="nav-text">1. 业务痛点</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E7%BA%AF-SQL-%E7%94%9F%E6%88%90%E5%BD%93%E6%9C%88%E5%85%A8%E9%83%A8%E8%87%AA%E7%84%B6%E6%97%A5"><span class="nav-number">1.2.</span> <span class="nav-text">2. 纯 SQL 生成当月全部自然日</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81-%E6%B7%B1%E5%85%A5%E5%89%96%E6%9E%90-FIND-IN-SET-%E5%87%BD%E6%95%B0%E4%B8%8E%E5%8F%8D%E6%A8%A1%E5%BC%8F%E6%B2%BB%E7%90%86"><span class="nav-number">2.</span> <span class="nav-text">二、 深入剖析 FIND_IN_SET() 函数与反模式治理</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E5%85%B8%E5%9E%8B%E4%BD%BF%E7%94%A8"><span class="nav-number">2.1.</span> <span class="nav-text">1. 语法与典型使用</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E6%9E%B6%E6%9E%84%E5%B8%88%E8%A7%86%E8%A7%92%EF%BC%9AFIND-IN-SET-vs-LIKE-vs-%E5%85%B3%E7%B3%BB%E8%8C%83%E5%BC%8F"><span class="nav-number">2.2.</span> <span class="nav-text">2. 架构师视角：FIND_IN_SET vs LIKE vs 关系范式</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81-%E8%81%9A%E5%90%88%E7%BB%9F%E8%AE%A1%E4%B8%8E-SUM-%E5%87%BD%E6%95%B0%E5%AE%9E%E6%93%8D%E9%81%BF%E5%9D%91"><span class="nav-number">3.</span> <span class="nav-text">三、 聚合统计与 SUM 函数实操避坑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E3%80%81-%E6%97%B6%E9%97%B4%E7%B1%BB%E5%9E%8B%E6%B7%B1%E5%BA%A6%E5%AF%B9%E6%AF%94%EF%BC%9ADATE%E3%80%81DATETIME-%E4%B8%8E-TIMESTAMP"><span class="nav-number">4.</span> <span class="nav-text">四、 时间类型深度对比：DATE、DATETIME 与 TIMESTAMP</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%B8%B8%E7%94%A8%E6%97%B6%E9%97%B4%E4%B8%8E%E6%97%B6%E9%97%B4%E6%88%B3%E8%BD%AC%E6%8D%A2-SQL"><span class="nav-number">4.1.</span> <span class="nav-text">常用时间与时间戳转换 SQL</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%94%E3%80%81-%E7%94%9F%E4%BA%A7%E6%95%B0%E6%8D%AE%E6%89%B9%E9%87%8F%E6%B2%BB%E7%90%86%E4%B8%8E%E5%AE%9A%E6%97%B6%E6%B8%85%E7%90%86%E5%AE%9E%E6%93%8D"><span class="nav-number">5.</span> <span class="nav-text">五、 生产数据批量治理与定时清理实操</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E6%9F%A5%E8%AF%A2%E7%BB%93%E6%9E%9C%E5%8A%A8%E6%80%81%E5%A2%9E%E5%8A%A0%E8%BF%9E%E7%BB%AD%E8%A1%8C%E5%8F%B7"><span class="nav-number">5.1.</span> <span class="nav-text">1. 查询结果动态增加连续行号</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E6%9F%A5%E7%9C%8B%E5%BD%93%E5%89%8D%E5%BA%93%E8%A1%A8%E6%80%BB%E6%95%B0"><span class="nav-number">5.2.</span> <span class="nav-text">2. 查看当前库表总数</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-%E7%94%9F%E4%BA%A7%E5%88%86%E6%89%B9%E5%88%A0%E9%99%A4%E5%8E%86%E5%8F%B2%E5%86%B7%E6%95%B0%E6%8D%AE-%E9%98%B2%E5%A4%A7%E4%BA%8B%E5%8A%A1%E9%94%81%E8%A1%A8"><span class="nav-number">5.3.</span> <span class="nav-text">3. 生产分批删除历史冷数据 (防大事务锁表)</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">大放厥词成</p>
+  <div class="site-description" itemprop="description">人民必须当家做主！</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">53</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hhuangjjingccheng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hhuangjjingccheng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hhuangjjingccheng@gmail.com" title="E-Mail → mailto:hhuangjjingccheng@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="大放厥词成">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="你好@世界">
+      <meta itemprop="description" content="人民必须当家做主！">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护 | 你好@世界">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MySQL 高级开发实战：复杂 SQL 技巧、时序数据生成与自动化维护
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2023-08-15 15:30:00" itemprop="dateCreated datePublished" datetime="2023-08-15T15:30:00+08:00">2023-08-15</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-10-21 15:19:15" itemprop="dateModified" datetime="2026-10-21T15:19:15+08:00">2026-10-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/" itemprop="url" rel="index"><span itemprop="name">数据库</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL/" itemprop="url" rel="index"><span itemprop="name">MySQL</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>在企业级业务系统演进中，业务需求往往远超出常规的单表 CRUD。面对诸如按月连续日历报表补全、逗号分隔多对多查询、时区格式转化、海量数据定时分批归档等复杂挑战，具备深厚的 SQL 架构设计功底与调优经验是资深后端工程师的核心竞争力。本文精选生产实战中高频出现的复杂 SQL 解决方案。</p>
+<hr>
+<h3 id="一、-报表分析利器：动态生成当月每一天的连续日历序列"><a href="#一、-报表分析利器：动态生成当月每一天的连续日历序列" class="headerlink" title="一、 报表分析利器：动态生成当月每一天的连续日历序列"></a>一、 报表分析利器：动态生成当月每一天的连续日历序列</h3><h4 id="1-业务痛点"><a href="#1-业务痛点" class="headerlink" title="1. 业务痛点"></a>1. 业务痛点</h4><p>制作月度销售报表或每日打卡统计时，部分日期因为没有产生业务数据在 <code>GROUP BY date</code> 时会缺失记录，导致折线图断点。业务需要展示当月的每一天，即使无数据也以 0 填充。</p>
+<h4 id="2-纯-SQL-生成当月全部自然日"><a href="#2-纯-SQL-生成当月全部自然日" class="headerlink" title="2. 纯 SQL 生成当月全部自然日"></a>2. 纯 SQL 生成当月全部自然日</h4><p>利用 MySQL 系统内置字典表 <code>mysql.help_topic</code> 的自增 <code>help_topic_id</code>，配合 <code>date_add</code> 动态衍生序列：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    DATE_ADD(DATE_ADD(LAST_DAY(CURDATE()), <span class="type">INTERVAL</span> <span class="number">1</span> <span class="keyword">DAY</span>), </span><br><span class="line">             <span class="type">INTERVAL</span> (<span class="built_in">CAST</span>(help_topic_id <span class="keyword">AS</span> SIGNED) <span class="operator">-</span> <span class="keyword">DAY</span>(LAST_DAY(CURDATE()))) <span class="keyword">DAY</span>) <span class="keyword">AS</span> day_date</span><br><span class="line"><span class="keyword">FROM</span> </span><br><span class="line">    mysql.help_topic</span><br><span class="line"><span class="keyword">WHERE</span> </span><br><span class="line">    help_topic_id <span class="operator">&lt;</span> <span class="keyword">DAY</span>(LAST_DAY(CURDATE()))</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> </span><br><span class="line">    day_date;</span><br></pre></td></tr></table></figure>
+
+<p>配合 <code>LEFT JOIN</code> 业务事实表与 <code>IFNULL(SUM(amount), 0)</code>，即可一次性输出完美的月度连续图表数据。</p>
+<hr>
+<h3 id="二、-深入剖析-FIND-IN-SET-函数与反模式治理"><a href="#二、-深入剖析-FIND-IN-SET-函数与反模式治理" class="headerlink" title="二、 深入剖析 FIND_IN_SET() 函数与反模式治理"></a>二、 深入剖析 <code>FIND_IN_SET()</code> 函数与反模式治理</h3><h4 id="1-语法与典型使用"><a href="#1-语法与典型使用" class="headerlink" title="1. 语法与典型使用"></a>1. 语法与典型使用</h4><p>在历史遗留系统中，经常看到将关联 ID 用逗号拼接存储（如用户角色表 <code>role_ids = &#39;1,3,5&#39;</code>）。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> sys_user <span class="keyword">WHERE</span> FIND_IN_SET(<span class="string">&#x27;3&#x27;</span>, role_ids);</span><br></pre></td></tr></table></figure>
+<ul>
+<li>参数 1：待查找的目标字符串（不能含逗号）。</li>
+<li>参数 2：逗号分隔的字符串列表。</li>
+</ul>
+<h4 id="2-架构师视角：FIND-IN-SET-vs-LIKE-vs-关系范式"><a href="#2-架构师视角：FIND-IN-SET-vs-LIKE-vs-关系范式" class="headerlink" title="2. 架构师视角：FIND_IN_SET vs LIKE vs 关系范式"></a>2. 架构师视角：<code>FIND_IN_SET</code> vs <code>LIKE</code> vs 关系范式</h4><table>
+<thead>
+<tr>
+<th align="left">方案</th>
+<th align="left">正确性</th>
+<th align="left">索引命中情况</th>
+<th align="left">架构建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>LIKE &#39;%3%&#39;</code></td>
+<td align="left"><strong>有致命缺陷</strong>：会错误匹配 <code>13</code>、<code>31</code></td>
+<td align="left">全表扫描，无法使用索引</td>
+<td align="left"><strong>严禁在生产使用</strong></td>
+</tr>
+<tr>
+<td align="left"><code>FIND_IN_SET(&#39;3&#39;, str)</code></td>
+<td align="left">精确逗号分隔匹配</td>
+<td align="left"><strong>全表扫描</strong>，导致索引彻底失效</td>
+<td align="left">仅限少量静态字典或后台离线报表</td>
+</tr>
+<tr>
+<td align="left"><strong>独立关联表 (第一范式)</strong></td>
+<td align="left">完全遵循关系数据库标准</td>
+<td align="left"><strong>高效走主键&#x2F;联合唯一索引</strong></td>
+<td align="left"><strong>生产高并发核心推荐架构</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="三、-聚合统计与-SUM-函数实操避坑"><a href="#三、-聚合统计与-SUM-函数实操避坑" class="headerlink" title="三、 聚合统计与 SUM 函数实操避坑"></a>三、 聚合统计与 SUM 函数实操避坑</h3><p>在统计汇总时，<code>SUM()</code> 函数在遇到 <code>NULL</code> 值时的行为需要特别注意：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    dept_id,</span><br><span class="line">    <span class="built_in">COUNT</span>(id) <span class="keyword">AS</span> total_count,</span><br><span class="line">    IFNULL(<span class="built_in">SUM</span>(salary), <span class="number">0</span>) <span class="keyword">AS</span> total_salary</span><br><span class="line"><span class="keyword">FROM</span> emp</span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> dept_id;</span><br></pre></td></tr></table></figure>
+<p><img src="/images/posts/mysql-sum-01.jpeg" alt="MySQL聚合求和使用展示"></p>
+<blockquote>
+<p><strong>避坑要点</strong>：</p>
+<ol>
+<li>若全表无匹配行，<code>SUM(col)</code> 返回的是 <code>NULL</code> 而非 <code>0</code>，在 Java 中用基本类型 <code>double</code> 接收会直接抛出 <code>NullPointerException</code>，必须用包装类型或使用 <code>IFNULL(SUM(...), 0)</code> 兜底。</li>
+<li><code>SUM()</code> 会忽略 <code>NULL</code> 行，而 <code>COUNT(*)</code> 统计所有物理行。</li>
+</ol>
+</blockquote>
+<hr>
+<h3 id="四、-时间类型深度对比：DATE、DATETIME-与-TIMESTAMP"><a href="#四、-时间类型深度对比：DATE、DATETIME-与-TIMESTAMP" class="headerlink" title="四、 时间类型深度对比：DATE、DATETIME 与 TIMESTAMP"></a>四、 时间类型深度对比：<code>DATE</code>、<code>DATETIME</code> 与 <code>TIMESTAMP</code></h3><table>
+<thead>
+<tr>
+<th align="left">特性维度</th>
+<th align="left"><code>DATETIME</code></th>
+<th align="left"><code>TIMESTAMP</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>存储字节</strong></td>
+<td align="left">8 字节 (MySQL 5.6.4+ 优化为 5 字节)</td>
+<td align="left">4 字节</td>
+</tr>
+<tr>
+<td align="left"><strong>支持时间范围</strong></td>
+<td align="left"><code>1000-01-01 00:00:00</code> 到 <code>9999-12-31 23:59:59</code></td>
+<td align="left"><code>1970-01-01 00:00:01</code> 到 <code>2038-01-19 03:14:07</code> (<strong>2038年问题</strong>)</td>
+</tr>
+<tr>
+<td align="left"><strong>时区敏感性</strong></td>
+<td align="left"><strong>时区无关</strong>，存什么取什么</td>
+<td align="left"><strong>时区强相关</strong>，存储转换为 UTC，查询时根据当前连接时区转换</td>
+</tr>
+<tr>
+<td align="left"><strong>适用场景</strong></td>
+<td align="left">业务记录创建时间、订单时间、生日等</td>
+<td align="left">跨国全球化业务（需动态时区展示）</td>
+</tr>
+</tbody></table>
+<h4 id="常用时间与时间戳转换-SQL"><a href="#常用时间与时间戳转换-SQL" class="headerlink" title="常用时间与时间戳转换 SQL"></a>常用时间与时间戳转换 SQL</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 时间戳转可读时间</span></span><br><span class="line"><span class="keyword">SELECT</span> FROM_UNIXTIME(<span class="number">1697880000</span>, <span class="string">&#x27;%Y-%m-%d %H:%i:%s&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 可读时间转 Unix 时间戳</span></span><br><span class="line"><span class="keyword">SELECT</span> UNIX_TIMESTAMP(<span class="string">&#x27;2023-10-21 17:20:00&#x27;</span>);</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="五、-生产数据批量治理与定时清理实操"><a href="#五、-生产数据批量治理与定时清理实操" class="headerlink" title="五、 生产数据批量治理与定时清理实操"></a>五、 生产数据批量治理与定时清理实操</h3><h4 id="1-查询结果动态增加连续行号"><a href="#1-查询结果动态增加连续行号" class="headerlink" title="1. 查询结果动态增加连续行号"></a>1. 查询结果动态增加连续行号</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    (<span class="variable">@row_num</span> :<span class="operator">=</span> <span class="variable">@row_num</span> <span class="operator">+</span> <span class="number">1</span>) <span class="keyword">AS</span> row_id,</span><br><span class="line">    order_no,</span><br><span class="line">    create_time</span><br><span class="line"><span class="keyword">FROM</span> </span><br><span class="line">    t_order, </span><br><span class="line">    (<span class="keyword">SELECT</span> <span class="variable">@row_num</span> :<span class="operator">=</span> <span class="number">0</span>) <span class="keyword">AS</span> init</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> </span><br><span class="line">    create_time <span class="keyword">DESC</span>;</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-查看当前库表总数"><a href="#2-查看当前库表总数" class="headerlink" title="2. 查看当前库表总数"></a>2. 查看当前库表总数</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="built_in">COUNT</span>(<span class="operator">*</span>) <span class="keyword">AS</span> total_tables, table_schema </span><br><span class="line"><span class="keyword">FROM</span> information_schema.TABLES </span><br><span class="line"><span class="keyword">WHERE</span> table_schema <span class="operator">=</span> <span class="string">&#x27;my_business_db&#x27;</span> </span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> table_schema;</span><br></pre></td></tr></table></figure>
+
+<h4 id="3-生产分批删除历史冷数据-防大事务锁表"><a href="#3-生产分批删除历史冷数据-防大事务锁表" class="headerlink" title="3. 生产分批删除历史冷数据 (防大事务锁表)"></a>3. 生产分批删除历史冷数据 (防大事务锁表)</h4><p>严禁在生产单次执行 <code>DELETE FROM t_log WHERE create_time &lt; &#39;2023-01-01&#39;</code>（会锁死 InnoDB Buffer Pool，产生巨额 Undo Log 并导致从库严重延迟）。必须采用分批限制删除：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 推荐分批循环删除，单次批量限制 5000 条</span></span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> t_access_log </span><br><span class="line"><span class="keyword">WHERE</span> create_time <span class="operator">&lt;</span> DATE_SUB(CURDATE(), <span class="type">INTERVAL</span> <span class="number">90</span> <span class="keyword">DAY</span>) </span><br><span class="line">LIMIT <span class="number">5000</span>;</span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="大放厥词成 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="大放厥词成 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/MySQL/" rel="tag"># MySQL</a>
+              <a href="/tags/SQL%E4%BC%98%E5%8C%96/" rel="tag"># SQL优化</a>
+              <a href="/tags/%E5%A4%8D%E6%9D%82%E6%9F%A5%E8%AF%A2/" rel="tag"># 复杂查询</a>
+              <a href="/tags/%E6%97%B6%E5%BA%8F%E5%88%86%E6%9E%90/" rel="tag"># 时序分析</a>
+              <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%B4%E6%8A%A4/" rel="tag"># 数据维护</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2023/06/20/MinIO%20%E5%88%86%E5%B8%83%E5%BC%8F%E5%AF%B9%E8%B1%A1%E5%AD%98%E5%82%A8%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E4%B8%8E%20Java%20SDK%20%E6%89%B9%E9%87%8F%E6%93%8D%E4%BD%9C%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97/" rel="prev" title="MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南">
+                  <i class="fa fa-angle-left"></i> MinIO 分布式对象存储：Docker 容器化部署与 Java SDK 批量操作避坑指南
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2023/10/25/%E4%BA%91%E5%8E%9F%E7%94%9F%E4%B8%BB%E6%9C%BA%E5%AE%89%E5%85%A8%E5%8A%A0%E5%9B%BA%EF%BC%9AUbuntu%20%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%20SSH%20%E6%9D%83%E9%99%90%E3%80%81Root%20%E7%99%BB%E5%BD%95%E4%B8%8E%E5%AF%86%E9%92%A5%E6%B2%BB%E7%90%86/" rel="next" title="云原生主机安全加固：Ubuntu 生产环境 SSH 权限、Root 登录与密钥治理">
+                  云原生主机安全加固：Ubuntu 生产环境 SSH 权限、Root 登录与密钥治理 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">大放厥词成</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

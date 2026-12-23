@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="适用版本：BoviniShell v1.0.1（跨平台：macOS &#x2F; Windows 10&#x2F;11 &#x2F; Linux）文档用途：依据截至 v1.0.1 的全部 Git 提交记录与现行功能梳理的端到端操作说明与图文手册；全部 48 张界面截图由自动化 UI 单元测试 ManualOperationGuideScreenshotTest 实时渲染生成并归档至 md&#x2F;scr">
+<meta property="og:type" content="article">
+<meta property="og:title" content="BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南">
+<meta property="og:url" content="http://example.com/2026/12/23/BoviniShell%20v1.0.1%20%E5%8A%9F%E8%83%BD%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C%EF%BC%9A%E5%85%A8%E5%8D%8F%E8%AE%AE%E7%BB%88%E7%AB%AF%E3%80%81MCP%202025%E3%80%81Local%20RAG%20%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E5%85%A8%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="你好@世界">
+<meta property="og:description" content="适用版本：BoviniShell v1.0.1（跨平台：macOS &#x2F; Windows 10&#x2F;11 &#x2F; Linux）文档用途：依据截至 v1.0.1 的全部 Git 提交记录与现行功能梳理的端到端操作说明与图文手册；全部 48 张界面截图由自动化 UI 单元测试 ManualOperationGuideScreenshotTest 实时渲染生成并归档至 md&#x2F;scr">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/images/bovinishell/01-%E4%B8%BB%E7%95%8C%E9%9D%A2%E5%85%A8%E6%99%AF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/02-%E9%A1%B6%E6%A0%8F%E5%85%A8%E5%B1%80%E6%90%9C%E7%B4%A2%E4%B8%8E%E9%A1%B9%E7%9B%AE%E5%88%86%E7%B1%BB.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/03-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-SSH%E9%85%8D%E7%BD%AE.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/04-SSH%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91%E9%9A%A7%E9%81%93.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/05-%E4%B8%BB%E6%9C%BA%E5%85%AC%E9%92%A5%E5%8F%98%E6%9B%B4TOFU%E5%AE%89%E5%85%A8%E8%AD%A6%E5%91%8A.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/06-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-DockerK8s%E8%87%AA%E5%8A%A8%E6%8E%A2%E6%B5%8B.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/07-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-%E4%B8%B2%E5%8F%A3%E8%B0%83%E8%AF%95.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/08-%E4%B8%B2%E5%8F%A3%E7%A1%AC%E4%BB%B6%E6%8E%A7%E5%88%B6%E6%9D%A1%E4%B8%8EHEX%E7%9B%91%E8%A7%86%E5%99%A8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/09-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-VNCRDP%E9%85%8D%E7%BD%AE.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/10-VNC%E4%B8%8ERDP%E8%BF%9C%E7%A8%8B%E5%9B%BE%E5%BD%A2%E6%A1%8C%E9%9D%A2%E5%B7%A5%E4%BD%9C%E5%8F%B0.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/11-%E5%B7%A6%E4%BE%A7%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/12-SSH%E7%BB%88%E7%AB%AF%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%85%A8%E6%99%AF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/13-%E5%A4%9A%E7%BB%88%E7%AB%AF%E5%B9%B3%E9%93%BA%E5%88%86%E5%B1%8F%E4%B8%8E%E4%B8%89%E6%A8%A1%E5%BC%8F%E5%B9%BF%E6%92%AD.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/14-%E7%BB%88%E7%AB%AF%E8%87%AA%E5%8A%A8%E8%A1%A5%E5%85%A8%E4%B8%8E%E5%85%A8%E6%96%87%E6%90%9C%E7%B4%A2.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/15-%E5%8E%86%E5%8F%B2%E5%91%BD%E4%BB%A4%E4%B8%8E%E6%96%AD%E7%BA%BF%E9%87%8D%E8%BF%9E.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/16-AI%E4%B8%89%E6%93%8E%E6%A0%B9%E5%9B%A0%E8%AF%8A%E6%96%AD.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/17-%E4%BC%9A%E8%AF%9D%E5%85%A8%E6%99%AF%E5%BD%95%E5%83%8F%E5%9B%9E%E6%94%BE%E5%99%A8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/18-SFTP%E5%8F%8C%E6%A0%8F%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/19-SFTP%E6%89%B9%E9%87%8F%E4%BF%AE%E6%94%B9%E6%9D%83%E9%99%90%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/20-SFTP%E4%BC%A0%E8%BE%93%E9%98%9F%E5%88%97%E6%B5%AE%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/21-%E5%9C%A8%E7%BA%BF%E4%BB%A3%E7%A0%81%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8EGutterDiff.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/22-%E5%BA%95%E9%83%A8%E5%91%BD%E4%BB%A4%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8E%E6%8C%87%E5%AE%9A%E9%A1%B9%E7%9B%AE%E5%B9%BF%E6%92%AD.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/23-%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%89%A7%E6%9C%AC%E5%B7%A5%E4%BD%9C%E5%8F%B0.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/24-%E5%89%A7%E6%9C%AC%E9%80%89%E6%8B%A9%E8%B5%B7%E5%A7%8B%E6%AD%A5%E9%AA%A4%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/25-%E7%B3%BB%E7%BB%9F%E4%BF%A1%E6%81%AF%E5%AE%9E%E6%97%B6%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/26-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E6%80%BB%E8%A7%88%E5%81%A5%E5%BA%B7%E8%AF%8A%E6%96%AD.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/27-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%AD%98%E5%82%A8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/28-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E7%BD%91%E7%BB%9C%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%86%85%E6%A0%B8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/29-%E7%8B%AC%E7%AB%8B%E7%AA%97%E5%8F%A3PingTest%E5%B1%80%E5%9F%9F%E7%BD%91%E6%89%AB%E6%8F%8F.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/30-SSH%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/31-%E8%AE%BE%E7%BD%AEMCP%E6%9C%8D%E5%8A%A12025%E6%B2%BB%E7%90%86%E9%9D%A2%E6%9D%BF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/32-MCP%E6%9C%8D%E5%8A%A1%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/33-MCP%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E2025.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/34-MCP%E5%AE%89%E5%85%A8%E5%AE%A1%E6%89%B9%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/35-%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E5%BA%93RAG.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/36-%E6%96%B0%E5%A2%9E%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E6%89%8B%E5%86%8C%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/37-%E8%AE%BE%E7%BD%AE%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5%E9%85%8D%E7%BD%AE%E9%A1%B5.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/38-Commit%E9%9D%A2%E6%9D%BF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/39-%E5%8F%8C%E6%A0%8F%E6%96%87%E4%BB%B6Diff%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/40-Git%E7%89%88%E6%9C%AC%E5%8E%86%E5%8F%B2%E5%B7%A5%E4%BD%9C%E5%8F%B0.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/41-%E9%80%9A%E7%9F%A5%E9%9D%A2%E6%9D%BF.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/42-%E5%85%A8%E5%B1%80%E5%BC%82%E5%B8%B8%E6%8F%90%E7%A4%BA%E5%BC%B9%E7%AA%97.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/43-%E8%AE%BE%E7%BD%AE%E5%A4%96%E8%A7%82%E4%B8%8ESVG%E5%9B%BE%E6%A0%87%E9%85%8D%E8%89%B2.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/44-%E8%AE%BE%E7%BD%AE%E5%8C%BA%E5%9F%9F%E8%83%8C%E6%99%AF%E5%A3%81%E7%BA%B8.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/45-%E8%AE%BE%E7%BD%AE%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%B8%B8%E8%A7%84-%E6%96%87%E4%BB%B6%E9%80%89%E6%8B%A9%E5%99%A8%E6%BB%9A%E5%8A%A8%E9%80%9F%E5%BA%A6.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/46-%E8%AE%BE%E7%BD%AE%E7%BB%88%E7%AB%AF%E6%98%BE%E7%A4%BA%E4%B8%8E%E5%BF%AB%E6%8D%B7%E9%94%AE%E5%85%B3%E4%BA%8E.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/47-%E8%AE%BE%E7%BD%AE%E5%BF%AB%E6%8D%B7%E9%94%AE%E4%B8%AD%E5%BF%83.png">
+<meta property="og:image" content="http://example.com/images/bovinishell/48-%E8%AE%BE%E7%BD%AE%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%85%B3%E4%BA%8E%E6%9B%B4%E6%96%B0.png">
+<meta property="article:published_time" content="2026-12-23T03:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T03:00:28.835Z">
+<meta property="article:author" content="大放厥词成">
+<meta property="article:tag" content="BoviniShell">
+<meta property="article:tag" content="Local RAG">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="SFTP">
+<meta property="article:tag" content="SSH">
+<meta property="article:tag" content="桌面终端">
+<meta property="article:tag" content="运维工具">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/bovinishell/01-%E4%B8%BB%E7%95%8C%E9%9D%A2%E5%85%A8%E6%99%AF.png">
+
+
+<link rel="canonical" href="http://example.com/2026/12/23/BoviniShell%20v1.0.1%20%E5%8A%9F%E8%83%BD%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C%EF%BC%9A%E5%85%A8%E5%8D%8F%E8%AE%AE%E7%BB%88%E7%AB%AF%E3%80%81MCP%202025%E3%80%81Local%20RAG%20%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E5%85%A8%E6%8C%87%E5%8D%97/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2026/12/23/BoviniShell%20v1.0.1%20%E5%8A%9F%E8%83%BD%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C%EF%BC%9A%E5%85%A8%E5%8D%8F%E8%AE%AE%E7%BB%88%E7%AB%AF%E3%80%81MCP%202025%E3%80%81Local%20RAG%20%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E5%85%A8%E6%8C%87%E5%8D%97/","path":"2026/12/23/BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南/","title":"BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南 | 你好@世界</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">你好@世界</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">后人会愤怒的，不是强权，而是接受强权的人！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-resume"><a href="/resume/" rel="section"><i class="fa fa-id-card fa-fw"></i>简历</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#0-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E4%B8%8E%E6%88%AA%E5%9B%BE%E7%B4%A2%E5%BC%95%E6%80%BB%E8%A7%88"><span class="nav-number">1.</span> <span class="nav-text">0. 使用说明与截图索引总览</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#0-1-%E5%BB%BA%E8%AE%AE%E5%87%86%E5%A4%87%E7%9A%84%E6%B5%8B%E8%AF%95%E7%8E%AF%E5%A2%83%EF%BC%88%E6%89%8B%E5%8A%A8%E4%BD%93%E9%AA%8C%E4%B8%8E%E5%BD%95%E5%88%B6%EF%BC%89"><span class="nav-number">1.1.</span> <span class="nav-text">0.1 建议准备的测试环境（手动体验与录制）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#0-2-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%88%AA%E5%9B%BE%E5%9B%9E%E5%BD%92%E5%91%BD%E4%BB%A4"><span class="nav-number">1.2.</span> <span class="nav-text">0.2 自动化截图回归命令</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%88%AA%E5%9B%BE%E6%B8%85%E5%8D%95%E6%80%BB%E8%A7%88%EF%BC%88Checklist%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">截图清单总览（Checklist）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-1-%E7%AB%A0%EF%BC%9A%E9%A6%96%E6%AC%A1%E5%90%AF%E5%8A%A8%E4%B8%8E%E4%B8%BB%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%85%A8%E6%99%AF%E5%AF%BC%E8%A7%88"><span class="nav-number">3.</span> <span class="nav-text">第 1 章：首次启动与主工作区全景导览</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%90%AF%E5%8A%A8%E8%BD%AF%E4%BB%B6%E3%80%81%E8%B7%A8%E5%B9%B3%E5%8F%B0%E7%AA%97%E5%8F%A3%E9%80%82%E9%85%8D%E4%B8%8E%E7%95%8C%E9%9D%A2%E4%BA%94%E5%A4%A7%E5%8C%BA%E5%9F%9F"><span class="nav-number">3.1.</span> <span class="nav-text">1.1 启动软件、跨平台窗口适配与界面五大区域</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E9%A1%B6%E6%A0%8F%E5%85%A8%E5%B1%80%E5%BF%AB%E9%80%9F%E6%90%9C%E7%B4%A2%E4%B8%8E%E9%A1%B9%E7%9B%AE-%E5%88%86%E7%B1%BB%E7%AE%A1%E7%90%86"><span class="nav-number">3.2.</span> <span class="nav-text">1.2 顶栏全局快速搜索与项目&#x2F;分类管理</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-2-%E7%AB%A0%EF%BC%9A%E5%85%A8%E5%8D%8F%E8%AE%AE%E4%BC%9A%E8%AF%9D%E5%88%9B%E5%BB%BA%E4%B8%8E%E7%AE%A1%E7%90%86%EF%BC%887-%E5%A4%A7%E8%BF%9E%E6%8E%A5%E5%8D%8F%E8%AE%AE%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">第 2 章：全协议会话创建与管理（7 大连接协议）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-SSH-%E8%BF%9C%E7%A8%8B%E8%BF%9E%E6%8E%A5%EF%BC%88%E5%90%AB%E5%AF%86%E7%A0%81%E6%98%BE%E9%9A%90%E5%88%87%E6%8D%A2%E3%80%81%E8%B7%B3%E6%9D%BF%E6%9C%BA%E3%80%81%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91%E4%B8%8E-TOFU-%E4%B8%BB%E6%9C%BA%E6%A0%A1%E9%AA%8C%EF%BC%89"><span class="nav-number">4.1.</span> <span class="nav-text">2.1 SSH 远程连接（含密码显隐切换、跳板机、端口转发与 TOFU 主机校验）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%9C%AC%E5%9C%B0%E7%BB%88%E7%AB%AF"><span class="nav-number">4.2.</span> <span class="nav-text">2.2 本地终端</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Docker-%E5%AE%B9%E5%99%A8%E7%9B%B4%E8%BF%9E-Kubernetes-Pod-%E7%9B%B4%E8%BF%9E"><span class="nav-number">4.3.</span> <span class="nav-text">2.3 Docker 容器直连 &amp; Kubernetes Pod 直连</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E7%A1%AC%E4%BB%B6%E4%B8%B2%E5%8F%A3%E8%B0%83%E8%AF%95%EF%BC%88Serial-COM%EF%BC%89"><span class="nav-number">4.4.</span> <span class="nav-text">2.4 硬件串口调试（Serial &#x2F; COM）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-VNC-RDP-%E8%BF%9C%E7%A8%8B%E5%9B%BE%E5%BD%A2%E6%A1%8C%E9%9D%A2%EF%BC%88%E5%90%AB%E4%BC%B4%E7%94%9F-SFTP-%E6%8B%96%E6%8B%BD%E4%B8%8E-RDP-%E5%85%B1%E4%BA%AB%E7%9B%98%EF%BC%89"><span class="nav-number">4.5.</span> <span class="nav-text">2.5 VNC &#x2F; RDP 远程图形桌面（含伴生 SFTP 拖拽与 RDP 共享盘）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8%E4%BC%9A%E8%AF%9D%E6%A0%91%E6%93%8D%E4%BD%9C"><span class="nav-number">4.6.</span> <span class="nav-text">2.6 资源管理器会话树操作</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-3-%E7%AB%A0%EF%BC%9A%E7%8E%B0%E4%BB%A3%E7%BB%88%E7%AB%AF%E4%BA%A4%E4%BA%92%E4%B8%8E%E6%95%88%E7%8E%87%E5%A2%9E%E5%BC%BA"><span class="nav-number">5.</span> <span class="nav-text">第 3 章：现代终端交互与效率增强</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E5%A4%9A%E6%A0%87%E7%AD%BE%E7%AE%A1%E7%90%86%E3%80%81%E6%97%A5%E5%BF%97%E5%85%B3%E9%94%AE%E5%AD%97%E9%AB%98%E4%BA%AE%E4%B8%8E%E5%8F%8C%E5%87%BB%E6%B2%89%E6%B5%B8%E6%9C%80%E5%A4%A7%E5%8C%96"><span class="nav-number">5.1.</span> <span class="nav-text">3.1 多标签管理、日志关键字高亮与双击沉浸最大化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%A4%9A%E7%BB%88%E7%AB%AF%E5%B9%B3%E9%93%BA%E5%88%86%E5%B1%8F%E4%B8%8E%E4%B8%89%E6%A8%A1%E5%BC%8F%E5%AE%9E%E6%97%B6%E9%94%AE%E7%9B%98%E5%B9%BF%E6%92%AD"><span class="nav-number">5.2.</span> <span class="nav-text">3.2 多终端平铺分屏与三模式实时键盘广播</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E7%BB%88%E7%AB%AF%E5%86%85%E8%81%94%E8%87%AA%E5%8A%A8%E8%A1%A5%E5%85%A8%E4%B8%8E%E5%85%A8%E6%96%87%E6%90%9C%E7%B4%A2"><span class="nav-number">5.3.</span> <span class="nav-text">3.3 终端内联自动补全与全文搜索</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-%E5%BA%95%E9%83%A8%E5%BF%AB%E9%80%9F%E5%91%BD%E4%BB%A4%E6%A0%8F%E3%80%81%E5%8E%86%E5%8F%B2%E5%91%BD%E4%BB%A4%E4%B8%8E%E6%96%AD%E7%BA%BF%E5%8E%9F%E5%9C%B0%E4%B8%80%E9%94%AE%E9%87%8D%E8%BF%9E"><span class="nav-number">5.4.</span> <span class="nav-text">3.4 底部快速命令栏、历史命令与断线原地一键重连</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E7%BB%88%E7%AB%AF%E9%94%99%E8%AF%AF%E6%B5%81%E4%B8%BB%E5%8A%A8%E6%84%9F%E7%9F%A5%E4%B8%8E-AI-%E4%B8%89%E6%93%8E%E6%A0%B9%E5%9B%A0%E8%AF%8A%E6%96%AD"><span class="nav-number">5.5.</span> <span class="nav-text">3.5 终端错误流主动感知与 AI 三擎根因诊断</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E4%BC%9A%E8%AF%9D%E5%85%A8%E6%99%AF%E5%BD%95%E5%83%8F%E4%B8%8E%E5%9B%9E%E6%94%BE%EF%BC%88Asciinema-v2-cast%EF%BC%89"><span class="nav-number">5.6.</span> <span class="nav-text">3.6 会话全景录像与回放（Asciinema v2 .cast）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-4-%E7%AB%A0%EF%BC%9A%E5%8F%8C%E6%A0%8F-SFTP-%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86%E3%80%81%E4%BC%A0%E8%BE%93%E9%98%9F%E5%88%97%E4%B8%8E%E5%9C%A8%E7%BA%BF%E4%BB%A3%E7%A0%81%E7%BC%96%E8%BE%91%E5%99%A8"><span class="nav-number">6.</span> <span class="nav-text">第 4 章：双栏 SFTP 文件管理、传输队列与在线代码编辑器</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E5%8F%8C%E6%A0%8F-SFTP-%E6%96%87%E4%BB%B6%E6%B5%8F%E8%A7%88%E3%80%81%E8%B7%A8%E6%A0%8F%E4%BA%92%E4%BC%A0%E4%B8%8E%E5%BD%93%E5%89%8D%E7%9B%AE%E5%BD%95%E6%96%B0%E5%BB%BA"><span class="nav-number">6.1.</span> <span class="nav-text">4.1 双栏 SFTP 文件浏览、跨栏互传与当前目录新建</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E5%8E%9F%E4%BD%8D%E8%A1%A8%E5%A4%B4%E6%A8%A1%E7%B3%8A%E6%90%9C%E7%B4%A2%E4%B8%8E%E5%A4%9A%E9%80%89%E6%89%B9%E9%87%8F%E4%BF%AE%E6%94%B9%E6%96%87%E4%BB%B6%E6%9D%83%E9%99%90"><span class="nav-number">6.2.</span> <span class="nav-text">4.2 原位表头模糊搜索与多选批量修改文件权限</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E5%BA%95%E9%83%A8%E7%8A%B6%E6%80%81%E6%A0%8F%E4%BC%A0%E8%BE%93%E9%98%9F%E5%88%97%E6%B5%AE%E7%AA%97"><span class="nav-number">6.3.</span> <span class="nav-text">4.3 底部状态栏传输队列浮窗</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E8%BF%9C%E7%A8%8B-%E6%9C%AC%E5%9C%B0%E5%9C%A8%E7%BA%BF%E4%BB%A3%E7%A0%81%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8E%E5%AE%9E%E6%97%B6-Gutter-Diff"><span class="nav-number">6.4.</span> <span class="nav-text">4.4 远程&#x2F;本地在线代码编辑器与实时 Gutter Diff</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-5-%E7%AB%A0%EF%BC%9A%E5%BA%95%E9%83%A8%E5%91%BD%E4%BB%A4%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%89%A7%E6%9C%AC%EF%BC%88Playbook%EF%BC%89"><span class="nav-number">7.</span> <span class="nav-text">第 5 章：底部命令编辑器与自动化运维剧本（Playbook）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E5%BA%95%E9%83%A8%E5%91%BD%E4%BB%A4%E7%BC%96%E8%BE%91%E5%99%A8%EF%BC%88%E5%BF%AB%E6%8D%B7%E8%84%9A%E6%9C%AC%E5%BA%93%E4%B8%8E%E4%B8%89%E6%A8%A1%E5%BC%8F%E5%A4%9A%E9%A1%B9%E7%9B%AE%E5%B9%BF%E6%92%AD%EF%BC%89"><span class="nav-number">7.1.</span> <span class="nav-text">5.1 底部命令编辑器（快捷脚本库与三模式多项目广播）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E5%8F%B3%E4%BE%A7%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%89%A7%E6%9C%AC%EF%BC%88Playbook-%E4%B8%8E%E6%96%AD%E7%82%B9%E7%BB%AD%E8%B7%91%EF%BC%89"><span class="nav-number">7.2.</span> <span class="nav-text">5.2 右侧自动化运维剧本（Playbook 与断点续跑）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-6-%E7%AB%A0%EF%BC%9A%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%AE%9E%E6%97%B6%E7%9B%91%E6%8E%A7%E3%80%81%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E4%B8%8E-Ping-Test"><span class="nav-number">8.</span> <span class="nav-text">第 6 章：服务器实时监控、深度诊断与 Ping Test</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-%E5%8F%B3%E4%BE%A7%E7%B3%BB%E7%BB%9F%E4%BF%A1%E6%81%AF%E5%AE%9E%E6%97%B6%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF"><span class="nav-number">8.1.</span> <span class="nav-text">6.1 右侧系统信息实时监控面板</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-%E7%8B%AC%E7%AB%8B%E9%A1%B6%E5%B1%82%E7%AA%97%E5%8F%A3%E3%80%8C%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E3%80%8D%EF%BC%886-%E5%A4%A7%E6%8E%92%E9%9A%9C%E7%BB%B4%E5%BA%A6%EF%BC%89"><span class="nav-number">8.2.</span> <span class="nav-text">6.2 独立顶层窗口「服务器深度诊断」（6 大排障维度）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-3-%E7%8B%AC%E7%AB%8B%E9%A1%B6%E5%B1%82%E7%AA%97%E5%8F%A3%E3%80%8CPing-Test%E3%80%8D%EF%BC%88%E5%B1%80%E5%9F%9F%E7%BD%91%E9%AB%98%E9%80%9F%E6%89%AB%E6%8F%8F%E4%B8%8E%E6%8C%81%E7%BB%AD%E7%9B%91%E6%8E%A7%EF%BC%89"><span class="nav-number">8.3.</span> <span class="nav-text">6.3 独立顶层窗口「Ping Test」（局域网高速扫描与持续监控）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-7-%E7%AB%A0%EF%BC%9ASSH-%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86%E3%80%81%E5%9B%BD%E5%AF%86-SM2-%E4%B8%8E%E7%A1%AC%E4%BB%B6%E5%AE%89%E5%85%A8%E5%AF%86%E9%92%A5"><span class="nav-number">9.</span> <span class="nav-text">第 7 章：SSH 密钥管理、国密 SM2 与硬件安全密钥</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-%E5%AF%86%E9%92%A5%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E7%AE%A1%E7%90%86"><span class="nav-number">9.1.</span> <span class="nav-text">7.1 密钥全生命周期管理</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-8-%E7%AB%A0%EF%BC%9A%E5%86%85%E7%BD%AE-MCP-2025-06-18-%E6%9C%8D%E5%8A%A1%E3%80%81%E6%B2%BB%E7%90%86%E9%9D%A2%E6%9D%BF%E4%B8%8E%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E5%BA%93%EF%BC%88Local-RAG%EF%BC%89"><span class="nav-number">10.</span> <span class="nav-text">第 8 章：内置 MCP 2025-06-18 服务、治理面板与运维知识库（Local RAG）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-%E5%BC%80%E5%90%AF%E5%B5%8C%E5%85%A5%E5%BC%8F-MCP-2025-06-18-%E6%9C%8D%E5%8A%A1%E4%B8%8E%E4%BC%81%E4%B8%9A%E7%BA%A7%E6%B2%BB%E7%90%86%E9%85%8D%E7%BD%AE"><span class="nav-number">10.1.</span> <span class="nav-text">8.1 开启嵌入式 MCP 2025-06-18 服务与企业级治理配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-%E5%8F%B3%E4%BE%A7%E3%80%8CMCP-%E6%9C%8D%E5%8A%A1%E3%80%8D%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF%E4%B8%8E-2025-%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E%E6%A8%A1%E6%9D%BF%E5%BA%93"><span class="nav-number">10.2.</span> <span class="nav-text">8.2 右侧「MCP 服务」监控面板与 2025 使用说明模板库</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-AI-%E6%93%8D%E4%BD%9C%E4%BA%BA%E5%B7%A5%E5%AE%A1%E6%89%B9%E5%BC%B9%E7%AA%97%EF%BC%88GUARDED-%E5%8D%8F%E5%90%8C%E5%AE%A1%E6%89%B9%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="nav-number">10.3.</span> <span class="nav-text">8.3 AI 操作人工审批弹窗（GUARDED 协同审批模式）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-%E5%8F%B3%E4%BE%A7%E3%80%8C%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E5%BA%93-RAG-%E3%80%8D%EF%BC%9A8-%E5%A5%97-SRE-%E6%89%8B%E5%86%8C%E3%80%81%E6%96%B0%E5%A2%9E%E6%89%8B%E5%86%8C%E4%B8%8E%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%A1%AB%E5%8F%82"><span class="nav-number">10.4.</span> <span class="nav-text">8.4 右侧「运维知识库 (RAG)」：8 套 SRE 手册、新增手册与占位符填参</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-9-%E7%AB%A0%EF%BC%9A%E9%9B%B6%E7%9F%A5%E8%AF%86%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5%E4%B8%8E-IDEA-%E7%BA%A7%E5%8E%9F%E7%94%9F-Git-%E5%B7%A5%E4%BD%9C%E5%8F%B0"><span class="nav-number">11.</span> <span class="nav-text">第 9 章：零知识云端同步与 IDEA 级原生 Git 工作台</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#9-1-%E9%85%8D%E7%BD%AE%E6%97%A0%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5"><span class="nav-number">11.1.</span> <span class="nav-text">9.1 配置无服务器云端同步</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-2-%E5%B7%A6%E4%BE%A7%E3%80%8CCommit%E3%80%8D%E9%9D%A2%E6%9D%BF%EF%BC%88%E6%98%BE%E5%BC%8F%E5%8F%98%E6%9B%B4%E5%AE%A1%E6%9F%A5%E3%80%81Diff-%E4%B8%8E%E6%8F%90%E4%BA%A4%EF%BC%89"><span class="nav-number">11.2.</span> <span class="nav-text">9.2 左侧「Commit」面板（显式变更审查、Diff 与提交）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-3-%E5%BA%95%E9%83%A8%E3%80%8CGit%E3%80%8D%E7%89%88%E6%9C%AC%E5%8E%86%E5%8F%B2%E5%B7%A5%E4%BD%9C%E5%8F%B0%EF%BC%88IDEA-%E9%A3%8E%E6%A0%BC%EF%BC%89"><span class="nav-number">11.3.</span> <span class="nav-text">9.3 底部「Git」版本历史工作台（IDEA 风格）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC-10-%E7%AB%A0%EF%BC%9A%E9%80%9A%E7%9F%A5%E4%B8%AD%E5%BF%83%E3%80%81%E5%85%A8%E5%B1%80%E5%BC%82%E5%B8%B8%E6%8F%90%E7%A4%BA%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%AE%BE%E7%BD%AE%E4%B8%AD%E5%BF%83%E5%85%A8%E6%99%AF"><span class="nav-number">12.</span> <span class="nav-text">第 10 章：通知中心、全局异常提示与系统设置中心全景</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-%E5%8F%B3%E4%BE%A7%E3%80%8C%E9%80%9A%E7%9F%A5%E3%80%8D%E9%9D%A2%E6%9D%BF%E4%B8%8E%E6%96%B0%E7%89%88%E5%85%A8%E5%B1%80%E5%BC%82%E5%B8%B8%E6%8F%90%E7%A4%BA%E5%BC%B9%E7%AA%97"><span class="nav-number">12.1.</span> <span class="nav-text">10.1 右侧「通知」面板与新版全局异常提示弹窗</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-%E7%B3%BB%E7%BB%9F%E8%AE%BE%E7%BD%AE%E4%B8%AD%E5%BF%83%E5%85%A8%E9%87%8F%E6%A8%A1%E5%9D%97%E5%AF%BC%E8%A7%88"><span class="nav-number">12.2.</span> <span class="nav-text">10.2 系统设置中心全量模块导览</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A0-%E5%A4%96%E8%A7%82%E4%B8%8E%E8%A1%8C%E4%B8%BA-%E2%86%92-%E5%A4%96%E8%A7%82"><span class="nav-number">12.2.1.</span> <span class="nav-text">① 外观与行为 → 外观</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A1-%E5%A4%96%E8%A7%82%E4%B8%8E%E8%A1%8C%E4%B8%BA-%E2%86%92-%E5%8C%BA%E5%9F%9F%E8%83%8C%E6%99%AF%EF%BC%88%E4%B8%BB%E4%BD%93-%E5%BC%B9%E6%A1%86%EF%BC%89"><span class="nav-number">12.2.2.</span> <span class="nav-text">② 外观与行为 → 区域背景（主体 &#x2F; 弹框）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A2-%E5%A4%96%E8%A7%82%E4%B8%8E%E8%A1%8C%E4%B8%BA-%E2%86%92-%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%B8%B8%E8%A7%84%EF%BC%88%E5%90%AB%E6%96%87%E4%BB%B6%E9%80%89%E6%8B%A9%E5%99%A8%E6%B0%B4%E5%B9%B3%E6%BB%9A%E5%8A%A8%E9%80%9F%E5%BA%A6%E8%AE%BE%E7%BD%AE%EF%BC%89"><span class="nav-number">12.2.3.</span> <span class="nav-text">③ 外观与行为 → 系统与常规（含文件选择器水平滚动速度设置）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A3-%E7%BB%88%E7%AB%AF%E8%AE%BE%E7%BD%AE-%E2%86%92-%E6%98%BE%E7%A4%BA%E4%B8%8E%E5%AD%97%E4%BD%93-%E8%BF%9E%E6%8E%A5%E4%B8%8E%E8%B6%85%E6%97%B6"><span class="nav-number">12.2.4.</span> <span class="nav-text">④ 终端设置 → 显示与字体 &#x2F; 连接与超时</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A4-%E5%BF%AB%E6%8D%B7%E9%94%AE%E4%B8%AD%E5%BF%83%EF%BC%88Keymap%EF%BC%89"><span class="nav-number">12.2.5.</span> <span class="nav-text">⑤ 快捷键中心（Keymap）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%91%A5-%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83%E3%80%81%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8E%E8%84%9A%E6%9C%AC%E3%80%81%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%85%B3%E4%BA%8E%E8%87%AA%E5%8A%A8%E6%9B%B4%E6%96%B0"><span class="nav-number">12.2.6.</span> <span class="nav-text">⑥ 运行环境、编辑器与脚本、导入导出与关于自动更新</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%99%84%E5%BD%95%EF%BC%9A%E5%B8%B8%E7%94%A8%E5%BF%AB%E6%8D%B7%E9%94%AE%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="nav-number">13.</span> <span class="nav-text">附录：常用快捷键速查表</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">大放厥词成</p>
+  <div class="site-description" itemprop="description">人民必须当家做主！</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">53</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hhuangjjingccheng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hhuangjjingccheng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hhuangjjingccheng@gmail.com" title="E-Mail → mailto:hhuangjjingccheng@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/12/23/BoviniShell%20v1.0.1%20%E5%8A%9F%E8%83%BD%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C%EF%BC%9A%E5%85%A8%E5%8D%8F%E8%AE%AE%E7%BB%88%E7%AB%AF%E3%80%81MCP%202025%E3%80%81Local%20RAG%20%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD%E5%85%A8%E6%8C%87%E5%8D%97/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="大放厥词成">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="你好@世界">
+      <meta itemprop="description" content="人民必须当家做主！">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南 | 你好@世界">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          BoviniShell v1.0.1 功能操作手册：全协议终端、MCP 2025、Local RAG 与服务器深度诊断全指南
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-23 11:00:00 / 修改时间：11:00:28" itemprop="dateCreated datePublished" datetime="2026-12-23T11:00:00+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">开发工具</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4/" itemprop="url" rel="index"><span itemprop="name">自动化运维</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><blockquote>
+<p><strong>适用版本</strong>：BoviniShell v1.0.1（跨平台：macOS &#x2F; Windows 10&#x2F;11 &#x2F; Linux）<br><strong>文档用途</strong>：依据截至 <code>v1.0.1</code> 的全部 Git 提交记录与现行功能梳理的端到端操作说明与图文手册；全部 48 张界面截图由自动化 UI 单元测试 <code>ManualOperationGuideScreenshotTest</code> 实时渲染生成并归档至 <code>md/screenshots/</code>。</p>
+</blockquote>
+<hr>
+<h2 id="0-使用说明与截图索引总览"><a href="#0-使用说明与截图索引总览" class="headerlink" title="0. 使用说明与截图索引总览"></a>0. 使用说明与截图索引总览</h2><h3 id="0-1-建议准备的测试环境（手动体验与录制）"><a href="#0-1-建议准备的测试环境（手动体验与录制）" class="headerlink" title="0.1 建议准备的测试环境（手动体验与录制）"></a>0.1 建议准备的测试环境（手动体验与录制）</h3><ol>
+<li><strong>SSH 测试服务器（必选，建议 2 台）</strong>：1~2 台可连通的 Linux 服务器（便于体验 SSH 终端、多终端平铺分屏、三模式广播、SFTP 双栏传输、系统监控、独立窗口深度诊断与跳板机）。</li>
+<li><strong>远端测试文件（必选）</strong>：在 SSH 服务器准备 1~3 个 <code>.sh</code> &#x2F; <code>.conf</code> &#x2F; <code>.yaml</code> 文本文件及 1 个目录（便于体验 SFTP 拖拽、多选批量改权限、在线编辑与行号栏 Gutter Diff）。</li>
+<li><strong>云端同步 &#x2F; Git 仓库（建议准备）</strong>：1 个测试用的私有 GitHub &#x2F; Gitee &#x2F; GitLab 仓库（及个人访问令牌）或本地 Git 仓库（用于体验零知识云同步、Commit 面板与 Git Log 拓扑图）。</li>
+<li><strong>外部 AI 客户端（可选）</strong>：Cursor &#x2F; Claude Code &#x2F; Codex CLI &#x2F; Windsurf &#x2F; Antigravity（用于联调内置 <strong>MCP 2025-06-18</strong> 服务与触发人工审批弹窗）。</li>
+<li><strong>扩展协议测试源（可选）</strong>：<ul>
+<li>本机运行的 Docker 容器或可访问的 Kubernetes 集群；</li>
+<li>USB-TTL 串口设备或交换机 Console 线；</li>
+<li>VNC 服务器（端口 <code>5900</code>）或 Windows RDP 主机（端口 <code>3389</code>，支持伴生 SFTP 拖拽与 <code>\\tsclient\BoviniShare</code> 本地共享盘）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="0-2-自动化截图回归命令"><a href="#0-2-自动化截图回归命令" class="headerlink" title="0.2 自动化截图回归命令"></a>0.2 自动化截图回归命令</h3><p>全部界面截图均与操作手册 1:1 绑定，运行下方命令即可执行全量功能断言并在本地 GUI 环境下自动刷新 <code>md/screenshots/</code> 下全部 48 张真实界面截图（无头 CI 环境会自动退化至临时目录断言，不污染工作区）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./mvnw <span class="built_in">test</span> -Dtest=ManualOperationGuideScreenshotTest</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="截图清单总览（Checklist）"><a href="#截图清单总览（Checklist）" class="headerlink" title="截图清单总览（Checklist）"></a>截图清单总览（Checklist）</h2><table>
+<thead>
+<tr>
+<th align="center">编号</th>
+<th align="left">截图主题</th>
+<th align="left">所属章节</th>
+<th align="left">图片文件</th>
+<th align="center">状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">01</td>
+<td align="left">首次启动欢迎页与主工作区全景（含全局搜索与 Ping Test 入口）</td>
+<td align="left">1.1</td>
+<td align="left"><code>/images/bovinishell/01-主界面全景.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">02</td>
+<td align="left">顶栏全局快速搜索浮窗与项目&#x2F;分类管理</td>
+<td align="left">1.2</td>
+<td align="left"><code>/images/bovinishell/02-顶栏全局搜索与项目分类.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">03</td>
+<td align="left">新建会话对话框 — SSH 协议配置（密码显隐、跳板机、端口转发入口）</td>
+<td align="left">2.1</td>
+<td align="left"><code>/images/bovinishell/03-新建会话-SSH配置.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">04</td>
+<td align="left">SSH 端口转发隧道配置弹窗（<code>-L</code> &#x2F; <code>-R</code> &#x2F; <code>-D</code>）</td>
+<td align="left">2.1</td>
+<td align="left"><code>/images/bovinishell/04-SSH端口转发隧道.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">05</td>
+<td align="left">主机公钥变更 TOFU 安全警告弹窗</td>
+<td align="left">2.1</td>
+<td align="left"><code>/images/bovinishell/05-主机公钥变更TOFU安全警告.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">06</td>
+<td align="left">新建会话 — Docker &#x2F; Kubernetes Pod 自动探测配置</td>
+<td align="left">2.3</td>
+<td align="left"><code>/images/bovinishell/06-新建会话-DockerK8s自动探测.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">07</td>
+<td align="left">新建会话 — 串口调试（Serial&#x2F;COM）配置与硬件预设</td>
+<td align="left">2.4</td>
+<td align="left"><code>/images/bovinishell/07-新建会话-串口调试.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">08</td>
+<td align="left">串口终端顶部硬件控制条与 HEX 帧监视器</td>
+<td align="left">2.4</td>
+<td align="left"><code>/images/bovinishell/08-串口硬件控制条与HEX监视器.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">09</td>
+<td align="left">新建会话 — VNC &#x2F; RDP 远程图形桌面（含伴生 SFTP 与 RDP 共享盘）</td>
+<td align="left">2.5</td>
+<td align="left"><code>/images/bovinishell/09-新建会话-VNCRDP配置.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">10</td>
+<td align="left">VNC &#x2F; RDP 远程图形桌面工作台（工具条与拖拽传输提示）</td>
+<td align="left">2.5</td>
+<td align="left"><code>/images/bovinishell/10-VNC与RDP远程图形桌面工作台.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">11</td>
+<td align="left">左侧资源管理器（多协议会话树与操作入口）</td>
+<td align="left">2.6</td>
+<td align="left"><code>/images/bovinishell/11-左侧资源管理器.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">12</td>
+<td align="left">SSH 终端工作区全景（标签栏、关键字着色、快速命令栏与三模式广播）</td>
+<td align="left">3.1</td>
+<td align="left"><code>/images/bovinishell/12-SSH终端工作区全景.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">13</td>
+<td align="left">多终端平铺分屏与实时键盘广播</td>
+<td align="left">3.2</td>
+<td align="left"><code>/images/bovinishell/13-多终端平铺分屏与三模式广播.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">14</td>
+<td align="left">终端全文搜索浮层与智能辅助</td>
+<td align="left">3.3</td>
+<td align="left"><code>/images/bovinishell/14-终端自动补全与全文搜索.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">15</td>
+<td align="left">底部快速命令栏历史命令与断线原地重连</td>
+<td align="left">3.4</td>
+<td align="left"><code>/images/bovinishell/15-历史命令与断线重连.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">16</td>
+<td align="left">终端错误流 AI 三擎根因诊断弹窗（规则 + Local RAG + 大模型）</td>
+<td align="left">3.5</td>
+<td align="left"><code>/images/bovinishell/16-AI三擎根因诊断.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">17</td>
+<td align="left">会话全景录像回放器（<code>.cast</code> 倍速时间轴回放）</td>
+<td align="left">3.6</td>
+<td align="left"><code>/images/bovinishell/17-会话全景录像回放器.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">18</td>
+<td align="left">底部双栏 SFTP 文件管理（左本机 + 右远程、原位搜索与目录新建）</td>
+<td align="left">4.1</td>
+<td align="left"><code>/images/bovinishell/18-SFTP双栏文件管理.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">19</td>
+<td align="left">SFTP 多选批量修改文件权限弹窗（多文件清单 + rwx 递归设置）</td>
+<td align="left">4.2</td>
+<td align="left"><code>/images/bovinishell/19-SFTP批量修改权限弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">20</td>
+<td align="left">底部状态栏文件传输队列浮窗（上传&#x2F;下载实时进度）</td>
+<td align="left">4.3</td>
+<td align="left"><code>/images/bovinishell/20-SFTP传输队列浮窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">21</td>
+<td align="left">在线代码编辑器与行号栏实时 Gutter Diff</td>
+<td align="left">4.4</td>
+<td align="left"><code>/images/bovinishell/21-在线代码编辑器与GutterDiff.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">22</td>
+<td align="left">底部命令编辑器（分类徽标、格式化与「指定项目」三模式广播）</td>
+<td align="left">5.1</td>
+<td align="left"><code>/images/bovinishell/22-底部命令编辑器与指定项目广播.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">23</td>
+<td align="left">右侧自动化运维剧本面板（圆角边框步骤表与并发控制台）</td>
+<td align="left">5.2</td>
+<td align="left"><code>/images/bovinishell/23-自动化运维剧本工作台.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">24</td>
+<td align="left">自动化运维剧本「选择起始执行步骤」断点续跑弹窗</td>
+<td align="left">5.2</td>
+<td align="left"><code>/images/bovinishell/24-剧本选择起始步骤弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">25</td>
+<td align="left">右侧系统信息实时监控面板（CPU&#x2F;内存&#x2F;交换&#x2F;磁盘与挂载明细）</td>
+<td align="left">6.1</td>
+<td align="left"><code>/images/bovinishell/25-系统信息实时监控面板.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">26</td>
+<td align="left">独立窗口「服务器深度诊断」— 总览与健康诊断（含告警徽标）</td>
+<td align="left">6.2</td>
+<td align="left"><code>/images/bovinishell/26-深度诊断-总览健康诊断.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">27</td>
+<td align="left">「服务器深度诊断」— 进程与资源 &#x2F; 存储与 Inode</td>
+<td align="left">6.2</td>
+<td align="left"><code>/images/bovinishell/27-深度诊断-进程与存储.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">28</td>
+<td align="left">「服务器深度诊断」— 网络与监听端口 &#x2F; 服务容器 &#x2F; 内核与安全</td>
+<td align="left">6.2</td>
+<td align="left"><code>/images/bovinishell/28-深度诊断-网络服务与内核.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">29</td>
+<td align="left">独立窗口「Ping Test」（自动扫描、255 格延迟矩阵、6 项统计与置顶）</td>
+<td align="left">6.3</td>
+<td align="left"><code>/images/bovinishell/29-独立窗口PingTest局域网扫描.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">30</td>
+<td align="left">右侧 SSH 密钥管理面板（圆角边框列表、公钥预览、国密 SM2&#x2F;硬件密钥）</td>
+<td align="left">7.1</td>
+<td align="left"><code>/images/bovinishell/30-SSH密钥管理.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">31</td>
+<td align="left">设置 -&gt; MCP 服务（协议 2025-06-18、多格式配置、自检与治理参数）</td>
+<td align="left">8.1</td>
+<td align="left"><code>/images/bovinishell/31-设置MCP服务2025治理面板.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">32</td>
+<td align="left">右侧「MCP 服务」监控面板（运行态、审批等级实时双向同步与审计卡片）</td>
+<td align="left">8.2</td>
+<td align="left"><code>/images/bovinishell/32-MCP服务监控面板.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">33</td>
+<td align="left">MCP 使用说明与提问模板弹窗（8 大实战场景与 24 项能力速查）</td>
+<td align="left">8.2</td>
+<td align="left"><code>/images/bovinishell/33-MCP使用说明2025.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">34</td>
+<td align="left">MCP 安全护栏 — AI 操作审批确认弹窗（Diff 预览与 60s 倒计时）</td>
+<td align="left">8.3</td>
+<td align="left"><code>/images/bovinishell/34-MCP安全审批弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">35</td>
+<td align="left">右侧「运维知识库 (RAG)」面板（8 套 SRE 手册、多行载入与占位符填参）</td>
+<td align="left">8.4</td>
+<td align="left"><code>/images/bovinishell/35-运维知识库RAG.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">36</td>
+<td align="left">新增运维知识手册弹窗（标题、去重标签与默认 SRE Markdown 骨架）</td>
+<td align="left">8.4</td>
+<td align="left"><code>/images/bovinishell/36-新增运维知识手册弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">37</td>
+<td align="left">设置 -&gt; 云端同步配置页（Git 平台、本机 Git 检测与 AES&#x2F;SM4 套件）</td>
+<td align="left">9.1</td>
+<td align="left"><code>/images/bovinishell/37-设置云端同步配置页.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">38</td>
+<td align="left">左侧「Commit」面板（Changes 勾选、提交信息与 Commit and Push）</td>
+<td align="left">9.2</td>
+<td align="left"><code>/images/bovinishell/38-Commit面板.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">39</td>
+<td align="left">双栏行级文件 Diff 对比弹窗</td>
+<td align="left">9.2</td>
+<td align="left"><code>/images/bovinishell/39-双栏文件Diff弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">40</td>
+<td align="left">底部「Git」版本历史工作台（分支树 + 拓扑图 + 提交详情与 Console）</td>
+<td align="left">9.3</td>
+<td align="left"><code>/images/bovinishell/40-Git版本历史工作台.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">41</td>
+<td align="left">右侧「通知」面板（时间轴卡片与未读角标）</td>
+<td align="left">10.1</td>
+<td align="left"><code>/images/bovinishell/41-通知面板.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">42</td>
+<td align="left">全局异常提示弹窗（34px 标准融合标题栏、通栏分割线与详细堆栈）</td>
+<td align="left">10.1</td>
+<td align="left"><code>/images/bovinishell/42-全局异常提示弹窗.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">43</td>
+<td align="left">设置 -&gt; 外观（深浅主题无重启热切换、四边毛玻璃与 62 个 SVG 图标配色）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/43-设置外观与SVG图标配色.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">44</td>
+<td align="left">设置 -&gt; 区域背景（主体 4 区 &#x2F; 弹框 3 区微缩预览与导入主题包）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/44-设置区域背景壁纸.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">45</td>
+<td align="left">设置 -&gt; 系统与常规（启动恢复、退出确认与文件选择器水平滚动速度滑块）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/45-设置系统与常规-文件选择器滚动速度.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">46</td>
+<td align="left">设置 -&gt; 终端显示与字体（GPU 管线、MMAP 缓冲与选区预览）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/46-设置终端显示与快捷键关于.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">47</td>
+<td align="left">设置 -&gt; 快捷键中心（Keymap 6 大分类 41 项实时搜索）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/47-设置快捷键中心.png</code></td>
+<td align="center">[x]</td>
+</tr>
+<tr>
+<td align="center">48</td>
+<td align="left">设置 -&gt; 导入导出与关于自动更新（含私有仓库更新 Token 支持）</td>
+<td align="left">10.2</td>
+<td align="left"><code>/images/bovinishell/48-设置导入导出与关于更新.png</code></td>
+<td align="center">[x]</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="第-1-章：首次启动与主工作区全景导览"><a href="#第-1-章：首次启动与主工作区全景导览" class="headerlink" title="第 1 章：首次启动与主工作区全景导览"></a>第 1 章：首次启动与主工作区全景导览</h2><h3 id="1-1-启动软件、跨平台窗口适配与界面五大区域"><a href="#1-1-启动软件、跨平台窗口适配与界面五大区域" class="headerlink" title="1.1 启动软件、跨平台窗口适配与界面五大区域"></a>1.1 启动软件、跨平台窗口适配与界面五大区域</h3><ul>
+<li><strong>入口</strong>：双击桌面应用图标启动 BoviniShell（开发&#x2F;测试环境可使用 <code>java -Xmx512m -jar target/BoviniShell-1.0.1-fat.jar</code> 启动）。</li>
+<li><strong>跨平台原生窗口适配</strong>：<ul>
+<li><strong>macOS</strong>：支持 <code>34px</code> &#x2F; <code>42px</code> 透明融合标题栏、红绿灯垂直居中、<code>120Hz</code> 零闪烁拖动、双击顶栏铺满屏幕与休眠唤醒 Metal 自愈；提供含本机 JRE 极简 DMG（约 15MB）与自包含安装包。</li>
+<li><strong>Windows 10&#x2F;11</strong>：基于 FlatLaf DWM Full Window Content 实现无边框原生融合标题栏、HiDPI 满幅任务栏图标、<code>1280:1020</code> 启动自适应缩放（确保底栏完整露出不遮挡）、CJK 复合字体防乱码与跨平台 Git 同步路径自愈。</li>
+</ul>
+</li>
+<li><strong>界面五大区域说明</strong>：<ol>
+<li><strong>顶部标题工具栏（TopBar）</strong>：<ul>
+<li>左侧：项目&#x2F;分类胶囊下拉按钮（带首字母彩色头像）+「新建本地终端」图标按钮。</li>
+<li>中间：窗口拖动与双击缩放区。</li>
+<li>右侧：「平铺排版」按钮（当打开 ≥ 2 个标签页时自动出现）+ <strong>「搜索项目与会话」</strong> 全局检索按钮 + <strong>「Ping Test」</strong> 雷达图标按钮 +「更多（⋮）」菜单按钮（含会话录像、录像回放、设置、关于、关闭）。</li>
+</ul>
+</li>
+<li><strong>最左侧图标导航栏（FarLeftBar）</strong>：<ul>
+<li>上组：<code>资源管理器</code>（<code>⌘+1</code> &#x2F; <code>Alt+1</code>）、<code>Commit</code>（Git 提交与同步变更面板，带状态指示角标）。</li>
+<li>下组：<code>SFTP 文件传输</code>（<code>⌘+2</code> &#x2F; <code>Alt+2</code>）、<code>命令编辑器</code>（<code>⌘+3</code> &#x2F; <code>Alt+3</code>）、<code>Git</code>（底部 Git 版本历史面板）。</li>
+</ul>
+</li>
+<li><strong>中央主工作区</strong>：未连接时展示欢迎页（含「新建会话」、搜索、设置快捷入口）；连接后展示多标签页终端、远程图形桌面或在线代码编辑器。</li>
+<li><strong>最右侧图标导航栏（FarRightBar）</strong>：从上到下依次为 <code>系统信息</code>（<code>⌘+4</code> &#x2F; <code>Alt+4</code>）、<code>通知</code>（<code>⌘+5</code> &#x2F; <code>Alt+5</code>，带红&#x2F;绿未读角标）、<code>SSH 密钥管理</code>（<code>⌘+6</code> &#x2F; <code>Alt+6</code>）、<code>MCP 服务</code>、<code>自动化运维脚本</code>、<code>运维知识库 (RAG)</code>。</li>
+<li><strong>底部状态栏（StatusBar）</strong>：左侧展示实时操作提示，右侧展示 Git 后台拉取进度条与 SFTP 文件传输队列入口按钮。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 01] 首次启动欢迎页与主工作区全景</strong><br><img src="/images/bovinishell/01-%E4%B8%BB%E7%95%8C%E9%9D%A2%E5%85%A8%E6%99%AF.png" alt="截图 01 首次启动欢迎页与主工作区全景"></p>
+</blockquote>
+<h3 id="1-2-顶栏全局快速搜索与项目-分类管理"><a href="#1-2-顶栏全局快速搜索与项目-分类管理" class="headerlink" title="1.2 顶栏全局快速搜索与项目&#x2F;分类管理"></a>1.2 顶栏全局快速搜索与项目&#x2F;分类管理</h3><ul>
+<li><strong>顶栏全局快速搜索（Search Everywhere）</strong>：<ul>
+<li><strong>入口</strong>：点击顶栏右侧「更多（⋮）」左侧的 <strong>放大镜（搜索项目与会话）</strong> 图标按钮。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>输入关键字实时模糊检索所有 <strong>项目</strong> 与 <strong>会话</strong>（支持会话名、主机 IP、项目名、拼音首字母与空格多词匹配）。</li>
+<li><strong>点击会话条目（或按回车）</strong>：自动切换至对应项目并立即建立连接。</li>
+<li><strong>点击项目条目（或按回车）</strong>：弹出二级操作选择菜单——<strong>「打开项目」</strong> 或 <strong>「连接项目所有会话 (N)」</strong>，一键批量拉起整个项目下的全部主机。</li>
+<li>按 <code>Esc</code> 关闭搜索浮窗。</li>
+</ol>
+</li>
+</ul>
+</li>
+<li><strong>顶栏项目&#x2F;分类胶囊选择器</strong>：<ul>
+<li><strong>入口</strong>：点击顶栏左侧的 <strong>项目&#x2F;分类胶囊按钮</strong>（默认显示 <code>default</code>）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>在下拉菜单中点击 <strong>「新建项目…」</strong>，输入名称（例如 <code>生产环境</code>、<code>测试集群</code>）并确定，界面自动切换至该项目并刷新左侧资源管理器。</li>
+<li>点击 <strong>「已打开项目 &#x2F; 最近项目」</strong> 下的任意项目即可按项目分组隔离会话与终端标签。</li>
+<li><strong>右键</strong>点击非默认项目项，右侧贴边弹出独立操作侧边弹框，可执行 <strong>「重命名」</strong> 或 <strong>「删除」</strong>（删除后该分类下的会话自动归入默认分类）。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 02] 顶栏全局快速搜索浮窗与项目&#x2F;分类管理</strong><br><img src="/images/bovinishell/02-%E9%A1%B6%E6%A0%8F%E5%85%A8%E5%B1%80%E6%90%9C%E7%B4%A2%E4%B8%8E%E9%A1%B9%E7%9B%AE%E5%88%86%E7%B1%BB.png" alt="截图 02 顶栏全局快速搜索浮窗与项目分类管理"></p>
+</blockquote>
+<hr>
+<h2 id="第-2-章：全协议会话创建与管理（7-大连接协议）"><a href="#第-2-章：全协议会话创建与管理（7-大连接协议）" class="headerlink" title="第 2 章：全协议会话创建与管理（7 大连接协议）"></a>第 2 章：全协议会话创建与管理（7 大连接协议）</h2><p>打开 <strong>「新建会话」</strong> 对话框的三种入口：</p>
+<ul>
+<li>快捷键：<code>⌘ + N</code>（macOS）&#x2F; <code>Ctrl + Shift + N</code>（Windows&#x2F;Linux）；</li>
+<li>点击左侧 <strong>「资源管理器」</strong> 标题栏右上角的 <strong><code>+</code></strong> 按钮；</li>
+<li>点击顶栏项目下拉菜单中的 <strong>「新建会话…」</strong> 或欢迎页 <strong>「新建会话」</strong> 按钮。</li>
+</ul>
+<p>在 <strong>「连接协议」</strong> 下拉框中，支持 <strong>7 种协议</strong>：<code>SSH 远程连接</code>、<code>本地终端</code>、<code>Docker 容器直连</code>、<code>Kubernetes Pod 直连</code>、<code>串口调试 (Serial / COM)</code>、<code>VNC 远程图形桌面</code>、<code>RDP 远程图形桌面</code>。</p>
+<h3 id="2-1-SSH-远程连接（含密码显隐切换、跳板机、端口转发与-TOFU-主机校验）"><a href="#2-1-SSH-远程连接（含密码显隐切换、跳板机、端口转发与-TOFU-主机校验）" class="headerlink" title="2.1 SSH 远程连接（含密码显隐切换、跳板机、端口转发与 TOFU 主机校验）"></a>2.1 SSH 远程连接（含密码显隐切换、跳板机、端口转发与 TOFU 主机校验）</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>打开「新建会话」，协议保持 <strong>「SSH 远程连接」</strong>。</li>
+<li>依次填写：<strong>会话名称</strong>、<strong>所属分类</strong>、<strong>主机</strong>（IP 或域名）、<strong>端口</strong>（默认 <code>22</code>）、<strong>用户名</strong>（默认 <code>root</code>）。</li>
+<li>选择 <strong>认证方式</strong>：<ul>
+<li><strong>密码认证</strong>：输入登录密码；密码输入框右侧内嵌 <strong>眼睛图标按钮</strong>，点击即可在明文与掩码间一键切换核对；</li>
+<li><strong>私钥文件</strong>：点击 <strong>「浏览…」</strong> 选择本机私钥文件（支持 Ed25519 &#x2F; RSA &#x2F; ECDSA &#x2F; 国密与密钥管理导入项）。</li>
+</ul>
+</li>
+<li><strong>配置多级跳板机（可选）</strong>：在 <strong>「跳板机」</strong> 下拉框中选择任意已保存的 SSH 会话作为前置跳板机（最高支持 5 级级联 ProxyJump，内置环路防护）。</li>
+<li><strong>配置端口转发隧道（可选）</strong>：点击 <strong>「端口转发」</strong> 旁的 <strong>「配置隧道」</strong> 按钮，打开 <strong>「SSH 端口转发隧道」</strong> 弹窗：<ul>
+<li>选择类型：<strong>本地转发 -L</strong> &#x2F; <strong>远程转发 -R</strong> &#x2F; <strong>动态代理 -D</strong>（SOCKS5）；</li>
+<li>填写名称、监听主机&#x2F;端口、目标主机&#x2F;端口，勾选 <strong>「随 SSH 会话连接自动启动」</strong>，点击 <strong>「新增规则」</strong>；</li>
+<li>连接后也可在终端底部栏选项菜单重新打开此弹窗，实时 <strong>「启动&#x2F;停止隧道」</strong>，查看 <code>● 运行中</code> &#x2F; <code>○ 已停止</code> 状态。</li>
+</ul>
+</li>
+<li>点击左下角 <strong>「测试连接」</strong>：按钮变为「正在测试…」，测试通过后提示「连接成功！」且结果同步推送至右侧通知中心。</li>
+<li>点击 <strong>「连接 &amp; 保存」</strong>，保存至左侧资源管理器并立即建立 SSH 终端连接。</li>
+<li><strong>TOFU 主机公钥防篡改校验</strong>：若目标服务器重装或主机公钥变化（默认策略为 <code>变更时提示确认并更新</code>），将弹出 <strong>「主机公钥变更安全警告」</strong> 弹窗，并列对比本地 <code>known_hosts</code> 旧指纹与服务器新指纹，用户可选择 <strong>「信任并更新公钥」</strong> 或 <strong>「中止连接并断开」</strong>。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 03] 新建会话对话框 — SSH 协议配置</strong><br><img src="/images/bovinishell/03-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-SSH%E9%85%8D%E7%BD%AE.png" alt="截图 03 新建会话对话框 SSH 协议配置"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 04] SSH 端口转发隧道配置弹窗</strong><br><img src="/images/bovinishell/04-SSH%E7%AB%AF%E5%8F%A3%E8%BD%AC%E5%8F%91%E9%9A%A7%E9%81%93.png" alt="截图 04 SSH 端口转发隧道配置弹窗"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 05] 主机公钥变更 TOFU 安全警告弹窗</strong><br><img src="/images/bovinishell/05-%E4%B8%BB%E6%9C%BA%E5%85%AC%E9%92%A5%E5%8F%98%E6%9B%B4TOFU%E5%AE%89%E5%85%A8%E8%AD%A6%E5%91%8A.png" alt="截图 05 主机公钥变更 TOFU 安全警告弹窗"></p>
+</blockquote>
+<h3 id="2-2-本地终端"><a href="#2-2-本地终端" class="headerlink" title="2.2 本地终端"></a>2.2 本地终端</h3><ul>
+<li><strong>快速入口</strong>：点击顶栏项目胶囊右侧的 <strong>「新建本地终端」</strong> 图标，或按快捷键 <code>⌘ + T</code>（macOS）&#x2F; <code>Ctrl + Shift + T</code>（Win&#x2F;Linux）立即在当前分类打开本机 Shell（macOS&#x2F;Linux 自动走 <code>/dev/ptmx</code>，Windows 自动走 <code>ConPTY</code>）。</li>
+<li><strong>自定义工作目录</strong>：在「新建会话」中将协议切换为 <strong>「本地终端」</strong>，点击 <strong>「工作目录」</strong> 右侧 <strong>「浏览…」</strong> 选择初始路径后点击「连接 &amp; 保存」。</li>
+</ul>
+<h3 id="2-3-Docker-容器直连-Kubernetes-Pod-直连"><a href="#2-3-Docker-容器直连-Kubernetes-Pod-直连" class="headerlink" title="2.3 Docker 容器直连 &amp; Kubernetes Pod 直连"></a>2.3 Docker 容器直连 &amp; Kubernetes Pod 直连</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>在「新建会话」中，将协议切换为 <strong>「Docker 容器直连」</strong> 或 <strong>「Kubernetes Pod 直连」</strong>。</li>
+<li>点击 <strong>「自动探测」</strong> 按钮：系统异步扫描本机运行中的 Docker 容器或当前 kubeconfig 下的 K8s Pod（无需额外 SDK）。</li>
+<li>选中目标 <strong>容器 &#x2F; Pod 名称</strong>（K8s 协议可指定 <strong>K8s 命名空间</strong>），选择 <strong>交互 Shell</strong>（如 <code>/bin/bash</code>、<code>/bin/sh</code>）。</li>
+<li>点击 <strong>「连接 &amp; 保存」</strong>，直接进入容器交互终端。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 06] 新建会话 — Docker &#x2F; Kubernetes Pod 自动探测配置</strong><br><img src="/images/bovinishell/06-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-DockerK8s%E8%87%AA%E5%8A%A8%E6%8E%A2%E6%B5%8B.png" alt="截图 06 新建会话 Docker Kubernetes 自动探测配置"></p>
+</blockquote>
+<h3 id="2-4-硬件串口调试（Serial-COM）"><a href="#2-4-硬件串口调试（Serial-COM）" class="headerlink" title="2.4 硬件串口调试（Serial &#x2F; COM）"></a>2.4 硬件串口调试（Serial &#x2F; COM）</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>在「新建会话」中将协议切换为 <strong>「串口调试 (Serial &#x2F; COM)」</strong>。</li>
+<li>点击 <strong>「刷新可用串口列表」</strong> 选择物理串口设备（如 <code>/dev/cu.usbserial-*</code> 或 <code>COM3</code>），也可手动输入设备路径。</li>
+<li>在 <strong>「硬件预设」</strong> 下拉框中可一键套用 3 种工业预设：<ul>
+<li><code>嵌入式板卡 / Linux UART (115200 8N1)</code>；</li>
+<li><code>网络交换机 Console (9600 8N1 · 35ms 防丢包)</code>（启用行间延时节流，防止粘贴大段配置刷爆交换机 FIFO）；</li>
+<li><code>工业传感器 Modbus (9600 8E1)</code>。</li>
+</ul>
+</li>
+<li>按需微调 <strong>波特率</strong>（9600~921600）、<strong>帧格式</strong>、<strong>流控模式</strong>（无 &#x2F; XON-XOFF &#x2F; RTS-CTS）及 <strong>交换机行间延时 (ms)</strong>，点击 <strong>「连接 &amp; 保存」</strong>。</li>
+<li><strong>串口会话顶部硬件控制条</strong>：打开串口会话后，终端顶部自动挂载专用控制条，支持：<ul>
+<li>在线热切换 <strong>波特率</strong>；</li>
+<li>勾选开关 <strong>DTR</strong> &#x2F; <strong>RTS</strong> 电平，实时观察 <strong>CTS &#x2F; DSR &#x2F; DCD</strong> 绿&#x2F;灰引脚状态指示灯；</li>
+<li>点击 <strong>「发送 Break」</strong> 注入 250ms 硬件 Break 中断信号（用于思科 ROMMON &#x2F; Linux Magic SysRq）；</li>
+<li>点击 <strong>「HEX 帧监视」</strong> 弹出 <strong>「串口原始字节流 HEX &#x2F; ASCII 帧监视器」</strong> 实时查看原始十六进制收发报文并支持「清空报文」。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 07] 新建会话 — 串口调试（Serial&#x2F;COM）配置与硬件预设</strong><br><img src="/images/bovinishell/07-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-%E4%B8%B2%E5%8F%A3%E8%B0%83%E8%AF%95.png" alt="截图 07 新建会话 串口调试配置与硬件预设"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 08] 串口终端顶部硬件控制条与 HEX 帧监视器</strong><br><img src="/images/bovinishell/08-%E4%B8%B2%E5%8F%A3%E7%A1%AC%E4%BB%B6%E6%8E%A7%E5%88%B6%E6%9D%A1%E4%B8%8EHEX%E7%9B%91%E8%A7%86%E5%99%A8.png" alt="截图 08 串口终端顶部硬件控制条与 HEX 帧监视器"></p>
+</blockquote>
+<h3 id="2-5-VNC-RDP-远程图形桌面（含伴生-SFTP-拖拽与-RDP-共享盘）"><a href="#2-5-VNC-RDP-远程图形桌面（含伴生-SFTP-拖拽与-RDP-共享盘）" class="headerlink" title="2.5 VNC &#x2F; RDP 远程图形桌面（含伴生 SFTP 拖拽与 RDP 共享盘）"></a>2.5 VNC &#x2F; RDP 远程图形桌面（含伴生 SFTP 拖拽与 RDP 共享盘）</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>在「新建会话」中将协议切换为 <strong>「VNC 远程图形桌面」</strong> 或 <strong>「RDP 远程图形桌面」</strong>。</li>
+<li>填写主机、端口（VNC 默认 <code>5900</code>，RDP 默认 <code>3389</code>）、认证凭据（密码框同样支持右侧眼睛图标切换显隐；RDP 可选填 <strong>域名称</strong>），并按需选择 <strong>跳板机</strong>（自动建立前置 SSH 加密隧道穿透内网）。</li>
+<li>配置画面参数：<strong>桌面分辨率</strong>、<strong>色彩深度</strong>（真彩色高清 24-bit &#x2F; 均衡流畅 16-bit &#x2F; 弱网极速 8-bit）。</li>
+<li><strong>配置伴生 SFTP 通道与 RDP 共享盘（v1.0.1 增强）</strong>：<ul>
+<li><strong>伴生 SFTP 通道</strong>：默认 <code>自动推导（复用当前主机与凭据）</code>，也可直接绑定已有 SSH 会话并指定 <strong>SFTP SSH 端口</strong>；连接远程桌面后可直接点击顶栏 <strong>「挂载 SFTP」</strong>，或将本机文件&#x2F;文件夹&#x2F;压缩包直接拖入桌面窗口自动经由 SFTP 上传；</li>
+<li><strong>RDP 共享盘</strong>：勾选 <strong>「挂载本地共享目录（<code>\\tsclient\BoviniShare</code>），无需 SSH 即可互传文件」</strong>，即便远端 Windows 未开启 OpenSSH 服务也能直接拖拽互传，并支持在 RDP 控制栏一键点击 <strong>「打开共享目录」</strong>。</li>
+</ul>
+</li>
+<li>点击 <strong>「连接 &amp; 保存」</strong>：<ul>
+<li><strong>VNC 模式</strong>：在中央标签页直接渲染纯 Java 嵌入式图形画布，顶部控制条提供：<strong>自适应窗口</strong>（取消勾选为 1:1 原始尺寸）、<strong>只读观察</strong>、<strong>发送 Ctrl+Alt+Del</strong>、<strong>粘贴输入</strong>、<strong>刷新画面</strong>、<strong>桌面截图</strong>、<strong>挂载 SFTP</strong>、<strong>重新连接</strong>。</li>
+<li><strong>RDP 模式</strong>：自动建立本地回环中继&#x2F;SSH 隧道并受管拉起系统原生 RDP 客户端（Windows <code>mstsc</code> &#x2F; macOS <code>Windows App</code> 或 <code>FreeRDP</code> &#x2F; Linux <code>xfreerdp</code>），中央标签页展示受管状态卡片（含隧道状态、拖拽文件传输提示、<strong>「打开共享目录」</strong>、<strong>「重新唤醒原生 RDP 窗口」</strong> 及精准错误诊断提示；关闭标签页时确定性销毁隧道并粉碎临时 <code>.rdp</code> 文件）。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 09] 新建会话 — VNC &#x2F; RDP 远程图形桌面配置</strong><br><img src="/images/bovinishell/09-%E6%96%B0%E5%BB%BA%E4%BC%9A%E8%AF%9D-VNCRDP%E9%85%8D%E7%BD%AE.png" alt="截图 09 新建会话 VNC RDP 远程图形桌面配置"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 10] VNC &#x2F; RDP 远程图形桌面工作台</strong><br><img src="/images/bovinishell/10-VNC%E4%B8%8ERDP%E8%BF%9C%E7%A8%8B%E5%9B%BE%E5%BD%A2%E6%A1%8C%E9%9D%A2%E5%B7%A5%E4%BD%9C%E5%8F%B0.png" alt="截图 10 VNC RDP 远程图形桌面工作台"></p>
+</blockquote>
+<h3 id="2-6-资源管理器会话树操作"><a href="#2-6-资源管理器会话树操作" class="headerlink" title="2.6 资源管理器会话树操作"></a>2.6 资源管理器会话树操作</h3><ul>
+<li><strong>入口</strong>：点击最左侧栏顶部 <strong>「资源管理器」</strong> 图标（<code>⌘+1</code> &#x2F; <code>Alt+1</code>）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li><strong>双击</strong>会话节点或选中后按 <code>Enter</code> 即可建立连接。</li>
+<li>选中某会话并将鼠标悬停在行内时，右侧浮现 <strong>编辑小图标</strong>，点击直接修改该会话配置。</li>
+<li><strong>右键</strong>点击会话节点，弹出操作菜单：<strong>连接</strong>、<strong>编辑…</strong>、<strong>复制会话</strong>、<strong>删除</strong>（带确认提示）。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 11] 左侧资源管理器（多协议会话树）</strong><br><img src="/images/bovinishell/11-%E5%B7%A6%E4%BE%A7%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86%E5%99%A8.png" alt="截图 11 左侧资源管理器"></p>
+</blockquote>
+<hr>
+<h2 id="第-3-章：现代终端交互与效率增强"><a href="#第-3-章：现代终端交互与效率增强" class="headerlink" title="第 3 章：现代终端交互与效率增强"></a>第 3 章：现代终端交互与效率增强</h2><h3 id="3-1-多标签管理、日志关键字高亮与双击沉浸最大化"><a href="#3-1-多标签管理、日志关键字高亮与双击沉浸最大化" class="headerlink" title="3.1 多标签管理、日志关键字高亮与双击沉浸最大化"></a>3.1 多标签管理、日志关键字高亮与双击沉浸最大化</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>同时打开多个 SSH &#x2F; 本地终端标签，使用 <code>⌘+]</code> &#x2F; <code>⌘+[</code>（macOS）或 <code>Ctrl+Tab</code> &#x2F; <code>Ctrl+Shift+Tab</code> 快速切换。</li>
+<li><strong>右键</strong>点击任意标签页，可执行：<strong>复制会话</strong>、<strong>关闭标签页</strong>、<strong>关闭其他标签页</strong>、<strong>关闭右侧标签页</strong>、<strong>关闭全部标签页</strong>。</li>
+<li><strong>日志关键字语义着色</strong>：终端输出自动高亮 <code>ERROR</code> &#x2F; <code>WARN</code> &#x2F; <code>INFO</code> &#x2F; IPv4:Port &#x2F; URL &#x2F; 时间戳。</li>
+<li><strong>双击标签沉浸最大化</strong>：双击任意终端标签页标题或标签栏空白区，一键自动收起左、右、下全部外围工具面板进入全屏终端视野；再次双击按原样恢复所有工具面板与分割比例。</li>
+<li><strong>终端字号实时缩放</strong>：按 <code>⌘+=</code> &#x2F; <code>⌘+-</code> &#x2F; <code>⌘+0</code>（Windows&#x2F;Linux 为 <code>Ctrl+=</code> &#x2F; <code>Ctrl+-</code> &#x2F; <code>Ctrl+0</code>）放大、缩小或重置字号。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 12] SSH 终端工作区全景</strong><br><img src="/images/bovinishell/12-SSH%E7%BB%88%E7%AB%AF%E5%B7%A5%E4%BD%9C%E5%8C%BA%E5%85%A8%E6%99%AF.png" alt="截图 12 SSH 终端工作区全景"></p>
+</blockquote>
+<h3 id="3-2-多终端平铺分屏与三模式实时键盘广播"><a href="#3-2-多终端平铺分屏与三模式实时键盘广播" class="headerlink" title="3.2 多终端平铺分屏与三模式实时键盘广播"></a>3.2 多终端平铺分屏与三模式实时键盘广播</h3><ul>
+<li><strong>前置条件</strong>：当前项目分类下已打开 <strong>≥ 2 个</strong>终端标签页。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>点击顶栏右侧亮起的 <strong>「平铺排版」</strong> 图标按钮（或按 <code>⌥+⌘+T</code> &#x2F; <code>Alt+Shift+T</code>），工作区切换为多终端网格平铺视图（支持 <code>1x2</code> &#x2F; <code>2x1</code> &#x2F; <code>2x2</code> 自动排版与拖拽互换窗格）；再次点击按钮切回单标签视图。</li>
+<li><strong>三模式实时键盘广播升级</strong>：点击终端底部栏左侧的 <strong>「广播」</strong> 按钮（原底部选项菜单中冗余广播开关已统一收口至此），按需选择三种广播范围：<ul>
+<li><strong>当前会话</strong>（默认关闭广播）；</li>
+<li><strong>全部会话</strong>（按钮显示 <code>广播: 全部会话</code>，键盘输入与底部快速命令栏同步下发至全部活跃终端）；</li>
+<li><strong>指定项目</strong>（在已打开项目中多选一个或多个目标项目，按钮显示 <code>广播: 指定项目 (N)</code>，精准跨主机同步输入）。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 13] 多终端平铺分屏与实时键盘广播</strong><br><img src="/images/bovinishell/13-%E5%A4%9A%E7%BB%88%E7%AB%AF%E5%B9%B3%E9%93%BA%E5%88%86%E5%B1%8F%E4%B8%8E%E4%B8%89%E6%A8%A1%E5%BC%8F%E5%B9%BF%E6%92%AD.png" alt="截图 13 多终端平铺分屏与实时键盘广播"></p>
+</blockquote>
+<h3 id="3-3-终端内联自动补全与全文搜索"><a href="#3-3-终端内联自动补全与全文搜索" class="headerlink" title="3.3 终端内联自动补全与全文搜索"></a>3.3 终端内联自动补全与全文搜索</h3><ul>
+<li><strong>内联自动补全</strong>：<ol>
+<li>在普通 Shell 提示符下输入命令前缀（如 <code>docker </code>、<code>kubectl </code>、<code>systemctl </code> 或历史指令前缀）。</li>
+<li>光标下方实时弹出跟随式补全浮窗，按来源标记 <code>历史</code> &#x2F; <code>指令</code> &#x2F; <code>内置</code>，按 <code>↑</code> &#x2F; <code>↓</code> 选择、<code>Tab</code> 一键补全、<code>Esc</code> 关闭（进入 <code>vim</code> &#x2F; <code>htop</code> &#x2F; <code>tmux</code> 等备用屏幕时自动静默）。</li>
+</ol>
+</li>
+<li><strong>终端全文搜索</strong>：<ol>
+<li>按 <code>⌘ + F</code>（macOS）或 <code>Ctrl + Shift + F</code>（Win&#x2F;Linux），或点击底部命令栏右侧的 <strong>搜索图标</strong>，终端右上角浮现搜索条。</li>
+<li>输入关键字，可切换 <strong>「区分大小写」</strong>，点击上下箭头或按 <code>↓</code>&#x2F;<code>↑</code> 在匹配项间跳转，按 <code>Esc</code> 关闭。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 14] 终端自动补全与全文搜索浮层</strong><br><img src="/images/bovinishell/14-%E7%BB%88%E7%AB%AF%E8%87%AA%E5%8A%A8%E8%A1%A5%E5%85%A8%E4%B8%8E%E5%85%A8%E6%96%87%E6%90%9C%E7%B4%A2.png" alt="截图 14 终端自动补全与全文搜索浮层"></p>
+</blockquote>
+<h3 id="3-4-底部快速命令栏、历史命令与断线原地一键重连"><a href="#3-4-底部快速命令栏、历史命令与断线原地一键重连" class="headerlink" title="3.4 底部快速命令栏、历史命令与断线原地一键重连"></a>3.4 底部快速命令栏、历史命令与断线原地一键重连</h3><ul>
+<li><strong>底部快速命令栏</strong>：<ol>
+<li>任意时刻快速 <strong>双击 <code>Ctrl</code> 键</strong> 即可将焦点聚焦至终端底部的「命令输入」栏。</li>
+<li>点击左侧 <strong>历史命令图标</strong>，弹出历史命令列表浮窗：支持关键词实时检索、<code>↑</code>&#x2F;<code>↓</code> 导航、<code>Enter</code> 立即执行、<code>Shift+Enter</code> 填入输入框，右键可「执行命令 &#x2F; 填入输入框 &#x2F; 复制命令 &#x2F; 从历史中删除」，顶栏支持「清空列表」。</li>
+<li>点击右侧 <strong>选项图标</strong> 可打开「SSH 端口转发隧道…」、「重连当前会话」、「一键重连全部断开会话」及快捷开关（补全 &#x2F; 关键字高亮）。</li>
+</ol>
+</li>
+<li><strong>断线原地一键重连</strong>：<ul>
+<li>当 SSH 连接因网络波动或服务端主动断开后，终端底部浮现醒目的 <strong>断线悬浮胶囊</strong>（<code>⚠ 连接已断开 — 按 Enter / 空格键 或点击此处立即原地重连</code>），按回车&#x2F;空格或点击胶囊即可在原标签页就地重连并保留历史屏幕输出。</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 15] 底部快速命令栏历史命令与断线原地重连</strong><br><img src="/images/bovinishell/15-%E5%8E%86%E5%8F%B2%E5%91%BD%E4%BB%A4%E4%B8%8E%E6%96%AD%E7%BA%BF%E9%87%8D%E8%BF%9E.png" alt="截图 15 底部快速命令栏历史命令与断线原地重连"></p>
+</blockquote>
+<h3 id="3-5-终端错误流主动感知与-AI-三擎根因诊断"><a href="#3-5-终端错误流主动感知与-AI-三擎根因诊断" class="headerlink" title="3.5 终端错误流主动感知与 AI 三擎根因诊断"></a>3.5 终端错误流主动感知与 AI 三擎根因诊断</h3><ul>
+<li><strong>前置条件</strong>：确保「设置 -&gt; 终端设置 -&gt; 显示与字体」已勾选 <strong>「开启终端错误流实时主动感知与 AI 诊断气泡提示」</strong>（默认开启）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>在终端输出中触发常见故障特征（14 类内置识别，例如 <code>Permission denied</code>、<code>Address already in use</code>、<code>OutOfMemoryError</code>、<code>CrashLoopBackOff</code>、<code>No space left on device</code>、<code>Connection refused</code> 等）。</li>
+<li>终端角落自动弹出不抢焦点的诊断气泡：<code>检测到异常：&#123;故障类型&#125; · 点击 AI 诊断</code>。</li>
+<li>点击诊断气泡，打开 <strong>「终端错误流实时 AI 根因诊断与修复建议」</strong> 弹窗，依次展示：<ul>
+<li><strong>异常类型识别</strong> 与 <strong>离线专家根因诊断分析</strong>；</li>
+<li><strong>本地私有 Runbook 与历史排障相似命中</strong>（Local RAG 自动召回 Top-3 相关排障手册）；</li>
+<li><strong>推荐排查&#x2F;修复命令</strong>。</li>
+</ul>
+</li>
+<li>若已在「设置 -&gt; MCP 服务」配置了 AI 诊断大模型端点与 API Key，可点击 <strong>「大模型深度分析」</strong> 结合终端上下文进行深度会诊。</li>
+<li>点击 <strong>「填入终端草稿」</strong>，系统自动将修复命令安全填入终端输入框（<strong>不自动回车</strong>），供人工核对后执行。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 16] 终端错误流 AI 三擎根因诊断弹窗</strong><br><img src="/images/bovinishell/16-AI%E4%B8%89%E6%93%8E%E6%A0%B9%E5%9B%A0%E8%AF%8A%E6%96%AD.png" alt="截图 16 终端错误流 AI 三擎根因诊断弹窗"></p>
+</blockquote>
+<h3 id="3-6-会话全景录像与回放（Asciinema-v2-cast）"><a href="#3-6-会话全景录像与回放（Asciinema-v2-cast）" class="headerlink" title="3.6 会话全景录像与回放（Asciinema v2 .cast）"></a>3.6 会话全景录像与回放（Asciinema v2 <code>.cast</code>）</h3><ul>
+<li><strong>操作步骤</strong>：<ol>
+<li>在活跃终端下，点击顶栏最右侧 <strong>「更多（⋮）」</strong> 菜单 -&gt; <strong>「开始会话全景录像」</strong>（内置密码输入自动脱敏）。</li>
+<li>在终端执行若干操作命令后，再次点击 <strong>「更多（⋮）」</strong> -&gt; <strong>「停止并保存会话录像」</strong>，Toast 提示已保存的 <code>.cast</code> 文件名。</li>
+<li>点击 <strong>「更多（⋮）」</strong> -&gt; <strong>「会话录像回放器…」</strong>，在弹出的 <strong>「会话全景录像回放器」</strong> 中点击 <strong>「打开录像」</strong> 选中 <code>.cast</code> 文件。</li>
+<li>点击 <strong>「播放」&#x2F;「暂停」</strong>，可拖动进度时间轴、切换 <strong>倍速</strong>（<code>0.5x</code> ~ <code>4.0x</code>）及勾选 <strong>「压缩停顿 (≤2s)」</strong>。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 17] 会话全景录像回放器</strong><br><img src="/images/bovinishell/17-%E4%BC%9A%E8%AF%9D%E5%85%A8%E6%99%AF%E5%BD%95%E5%83%8F%E5%9B%9E%E6%94%BE%E5%99%A8.png" alt="截图 17 会话全景录像回放器"></p>
+</blockquote>
+<hr>
+<h2 id="第-4-章：双栏-SFTP-文件管理、传输队列与在线代码编辑器"><a href="#第-4-章：双栏-SFTP-文件管理、传输队列与在线代码编辑器" class="headerlink" title="第 4 章：双栏 SFTP 文件管理、传输队列与在线代码编辑器"></a>第 4 章：双栏 SFTP 文件管理、传输队列与在线代码编辑器</h2><h3 id="4-1-双栏-SFTP-文件浏览、跨栏互传与当前目录新建"><a href="#4-1-双栏-SFTP-文件浏览、跨栏互传与当前目录新建" class="headerlink" title="4.1 双栏 SFTP 文件浏览、跨栏互传与当前目录新建"></a>4.1 双栏 SFTP 文件浏览、跨栏互传与当前目录新建</h3><ul>
+<li><strong>入口</strong>：点击最左侧栏下方的 <strong>「SFTP 文件传输」</strong> 图标（或按 <code>⌘+2</code> &#x2F; <code>Alt+2</code>）。</li>
+<li><strong>界面说明</strong>：底部展开一体化双栏圆角卡片——<strong>左栏为「本机文件」</strong>，<strong>右栏为「远程服务器」</strong>（自动跟随当前活跃 SSH 标签页切换目录）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>在地址栏输入路径回车跳转，或点击返回上级目录按钮；双击文件夹进入子目录。</li>
+<li><strong>跨栏拖拽上传&#x2F;下载</strong>：直接从左栏选中本机文件拖入右栏远程目录即可上传；或选中后点击顶栏 <strong>上传</strong> 图标。</li>
+<li><strong>一键下载</strong>：在右栏选中远程文件&#x2F;文件夹，点击顶栏 <strong>下载</strong> 图标（默认归档至本机 <code>~/Desktop/BoviniShellDownload</code> 目录），或在右键菜单选择 <strong>「下载至本地当前目录」</strong> &#x2F; <strong>「下载…」</strong>。</li>
+<li><strong>右键文件管理（v1.0.1 加固）</strong>：<ul>
+<li>无论右键空白处还是右键任意文件&#x2F;文件夹条目，菜单内均提供当前目录的 <strong>「新建文件…」</strong> 与 <strong>「新建文件夹…」</strong>（列表填满无空白区也可直接新建）；</li>
+<li>支持 <strong>打开</strong>、<strong>上传文件&#x2F;文件夹</strong>、<strong>下载</strong>、<strong>重命名…</strong>、<strong>复制名称&#x2F;路径</strong>、<strong>修改权限…</strong>、<strong>删除</strong>（批量删除具备防重入锁、嵌套子项去重、符号链接防追踪外部目标与受保护系统路径拦截，并弹出带类型与总大小汇总的 <strong>「确认删除」</strong> 弹窗）。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 18] 底部双栏 SFTP 文件管理</strong><br><img src="/images/bovinishell/18-SFTP%E5%8F%8C%E6%A0%8F%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86.png" alt="截图 18 底部双栏 SFTP 文件管理"></p>
+</blockquote>
+<h3 id="4-2-原位表头模糊搜索与多选批量修改文件权限"><a href="#4-2-原位表头模糊搜索与多选批量修改文件权限" class="headerlink" title="4.2 原位表头模糊搜索与多选批量修改文件权限"></a>4.2 原位表头模糊搜索与多选批量修改文件权限</h3><ul>
+<li><strong>原位表头模糊搜索</strong>：<ol>
+<li>在左栏（本机）或右栏（远程）文件列表中，<strong>双击「名称」列表头</strong>（或选中表格后按 <code>⌘+F</code> &#x2F; <code>Ctrl+F</code>）。</li>
+<li>表头原位浮现紧凑型搜索框，输入部分字符或空格分隔的多关键词，下方列表按相关性实时过滤并高亮命中字符，同时显示 <code>命中/总数</code>；按 <code>Esc</code> 恢复全部文件。</li>
+</ol>
+</li>
+<li><strong>单选 &#x2F; 多选批量修改文件权限（v1.0.1 升级）</strong>：<ol>
+<li>在右栏单选或按住 <code>⌘/Ctrl/Shift</code> <strong>多选</strong>多个远程文件与文件夹 -&gt; 右键 <strong>「修改权限…」</strong>。</li>
+<li>在 <strong>「修改文件权限」</strong> 弹窗顶部清晰列出多选文件清单（<code>已选中 N 个项目</code>），下方可视化勾选 所有者 &#x2F; 组 &#x2F; 其他 的 <strong>读取 &#x2F; 写入 &#x2F; 执行</strong> 权限（联动八进制数值如 <code>755</code> &#x2F; <code>644</code>），对目录可选 <strong>「递归设置子目录」</strong>（应用到文件和目录 &#x2F; 只应用到目录 &#x2F; 只应用到文件），点击确定一键批量应用并反馈成功&#x2F;失败汇总。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 19] SFTP 多选批量修改文件权限弹窗</strong><br><img src="/images/bovinishell/19-SFTP%E6%89%B9%E9%87%8F%E4%BF%AE%E6%94%B9%E6%9D%83%E9%99%90%E5%BC%B9%E7%AA%97.png" alt="截图 19 SFTP 多选批量修改文件权限弹窗"></p>
+</blockquote>
+<h3 id="4-3-底部状态栏传输队列浮窗"><a href="#4-3-底部状态栏传输队列浮窗" class="headerlink" title="4.3 底部状态栏传输队列浮窗"></a>4.3 底部状态栏传输队列浮窗</h3><ul>
+<li><strong>入口</strong>：执行文件&#x2F;文件夹上传或下载后，点击主窗口 <strong>底部状态栏最右侧</strong> 的传输进度&#x2F;记录图标按钮。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>在弹出的 <strong>「上传记录 &#x2F; 下载记录」</strong> 悬浮卡片中查看实时传输进度条、速率、成功&#x2F;失败&#x2F;取消状态。</li>
+<li>点击文件夹传输任务可查看 <strong>文件夹传输明细弹窗</strong>；点击 <strong>「清空已完成」</strong> 清理历史记录。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 20] 底部状态栏传输队列浮窗</strong><br><img src="/images/bovinishell/20-SFTP%E4%BC%A0%E8%BE%93%E9%98%9F%E5%88%97%E6%B5%AE%E7%AA%97.png" alt="截图 20 底部状态栏传输队列浮窗"></p>
+</blockquote>
+<h3 id="4-4-远程-本地在线代码编辑器与实时-Gutter-Diff"><a href="#4-4-远程-本地在线代码编辑器与实时-Gutter-Diff" class="headerlink" title="4.4 远程&#x2F;本地在线代码编辑器与实时 Gutter Diff"></a>4.4 远程&#x2F;本地在线代码编辑器与实时 Gutter Diff</h3><ul>
+<li><strong>入口</strong>：在 SFTP 右栏（或左栏）<strong>双击</strong>任意文本&#x2F;脚本&#x2F;配置文件（如 <code>nginx.conf</code>、<code>deploy.sh</code>、<code>application.yml</code>），文件将在中央主工作区作为独立编辑标签页打开。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>查看专业行号边栏、高保真代码语法高亮与顶栏路径展示；修改任意几行内容后，标签页与顶栏亮起「未保存」标识。</li>
+<li><strong>实时 Gutter Diff 局部回滚</strong>：修改&#x2F;新增&#x2F;删除的行在行号边栏左侧实时标出彩色变更条；<strong>点击该彩色变更条</strong>，弹出浮动 Diff 对比气泡，支持预览原始行内容、一键局部回滚或「跳转完整对比…」。</li>
+<li>支持 <code>⌘+F</code> &#x2F; <code>Ctrl+F</code> 页内查找、<code>⌘+Z</code> &#x2F; <code>Ctrl+Z</code> 撤销重做、<code>⌘+S</code> &#x2F; <code>Ctrl+S</code> 异步写回服务器，关闭编辑标签绝不影响共享 SSH 终端连接。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 21] 在线代码编辑器与行号栏实时 Gutter Diff</strong><br><img src="/images/bovinishell/21-%E5%9C%A8%E7%BA%BF%E4%BB%A3%E7%A0%81%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8EGutterDiff.png" alt="截图 21 在线代码编辑器与行号栏实时 Gutter Diff"></p>
+</blockquote>
+<hr>
+<h2 id="第-5-章：底部命令编辑器与自动化运维剧本（Playbook）"><a href="#第-5-章：底部命令编辑器与自动化运维剧本（Playbook）" class="headerlink" title="第 5 章：底部命令编辑器与自动化运维剧本（Playbook）"></a>第 5 章：底部命令编辑器与自动化运维剧本（Playbook）</h2><h3 id="5-1-底部命令编辑器（快捷脚本库与三模式多项目广播）"><a href="#5-1-底部命令编辑器（快捷脚本库与三模式多项目广播）" class="headerlink" title="5.1 底部命令编辑器（快捷脚本库与三模式多项目广播）"></a>5.1 底部命令编辑器（快捷脚本库与三模式多项目广播）</h3><ul>
+<li><strong>入口</strong>：点击最左侧栏下方的 <strong>「命令编辑器」</strong> 图标（或按 <code>⌘+3</code> &#x2F; <code>Alt+3</code>）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li><strong>左侧脚本分类库</strong>：<ul>
+<li>点击左上角分类按钮切换、新建、重命名或删除脚本分类；</li>
+<li>点击搜索图标输入名称或内容关键词实时筛选；</li>
+<li>点击 <code>+</code> 按钮 <strong>在当前分类新建脚本</strong>，点击脚本徽标加载至右侧编辑区，右键徽标可重命名&#x2F;复制&#x2F;删除。</li>
+</ul>
+</li>
+<li><strong>右侧代码编辑与三模式广播分发（v1.0.1 升级）</strong>：<ul>
+<li>编写或编辑 Shell 脚本（自带语法高亮）；</li>
+<li>点击工具栏 <strong>「格式化代码」</strong> 图标（或按 <code>⌥+⌘+L</code> &#x2F; <code>Ctrl+Alt+L</code>）调用 <code>shfmt</code> 或增强版内置缩进引擎一键美化；</li>
+<li>点击 <strong>「保存」</strong>（<code>⌘+S</code> &#x2F; <code>Ctrl+S</code>）保存脚本；点击 <strong>「选项」</strong> 可切换「发送后清空编辑器」与「末尾追加回车换行符 CR」；</li>
+<li>在 <strong>「发送到:」</strong> 下拉框支持 <strong>三种广播模式</strong>：<ul>
+<li><strong>当前会话</strong>；</li>
+<li><strong>全部会话</strong>；</li>
+<li><strong>指定项目（新增）</strong>：弹出「已打开项目（可多选）」勾选面板，支持「全选 &#x2F; 清空」与会话数预览，选中多个项目后显示 <code>指定项目 (N)</code>，点击 <strong>「发送」</strong>（<code>⌘+Enter</code> &#x2F; <code>Ctrl+Enter</code>）即刻精准群发。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 22] 底部命令编辑器与指定项目广播</strong><br><img src="/images/bovinishell/22-%E5%BA%95%E9%83%A8%E5%91%BD%E4%BB%A4%E7%BC%96%E8%BE%91%E5%99%A8%E4%B8%8E%E6%8C%87%E5%AE%9A%E9%A1%B9%E7%9B%AE%E5%B9%BF%E6%92%AD.png" alt="截图 22 底部命令编辑器与指定项目广播"></p>
+</blockquote>
+<h3 id="5-2-右侧自动化运维剧本（Playbook-与断点续跑）"><a href="#5-2-右侧自动化运维剧本（Playbook-与断点续跑）" class="headerlink" title="5.2 右侧自动化运维剧本（Playbook 与断点续跑）"></a>5.2 右侧自动化运维剧本（Playbook 与断点续跑）</h3><ul>
+<li><strong>入口</strong>：点击最右侧栏的 <strong>「自动化运维脚本」</strong> 图标（第 5 个图标）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>在顶部下拉框中可切换内置的 <strong>3 套工业标准巡检剧本模板</strong>，或点击 <code>+</code>（新建剧本）、<code>-</code>（删除剧本）、<strong>「保存」</strong> 管理自定义剧本。</li>
+<li><strong>编排步骤清单</strong>（统一四边圆角灰线边框）：<ul>
+<li>点击 <code>+</code>（添加步骤）、<code>-</code>（删除）、<code>↑</code>&#x2F;<code>↓</code>（调整顺序），或双击&#x2F;右键步骤行选择 <strong>「编辑此步骤…」</strong> 打开步骤编辑弹窗；</li>
+<li>配置：<strong>步骤标题</strong>、<strong>执行 Shell 命令</strong>（支持 <code>$&#123;VAR&#125;</code> 动态变量插值）、<strong>前置检查命令</strong>、<strong>期望输出正则</strong>、超时与失败策略。</li>
+</ul>
+</li>
+<li><strong>多主机并发执行与选择起始步骤断点续跑（v1.0.1 新增）</strong>：<ul>
+<li>选择执行目标：<strong>「当前焦点 SSH 会话」</strong> 或 <strong>「全部已连接 SSH 会话」</strong>；</li>
+<li>点击 <strong>「并发执行剧本」</strong>（或在步骤清单右键某一步选择 <strong>「从此步骤开始执行」</strong>），弹出 <strong>「选择起始执行步骤」</strong> 弹窗：可自由选择从第 1 步或任意中间步骤启动（自动提示跳过前 N 步与剩余执行区间 <code>#start ~ #end</code>，下方实时预览起始步骤命令，支持 <code>⌘/Ctrl+Enter</code> 快速开始）；</li>
+<li>下方实时控制台滚动回显执行日志，支持随时点击 <strong>「中止执行」</strong>，所有命令强制经由高危命令过滤器审计。</li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 23] 右侧自动化运维剧本工作台</strong><br><img src="/images/bovinishell/23-%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%89%A7%E6%9C%AC%E5%B7%A5%E4%BD%9C%E5%8F%B0.png" alt="截图 23 右侧自动化运维剧本工作台"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 24] 自动化运维剧本「选择起始执行步骤」断点续跑弹窗</strong><br><img src="/images/bovinishell/24-%E5%89%A7%E6%9C%AC%E9%80%89%E6%8B%A9%E8%B5%B7%E5%A7%8B%E6%AD%A5%E9%AA%A4%E5%BC%B9%E7%AA%97.png" alt="截图 24 自动化运维剧本选择起始执行步骤弹窗"></p>
+</blockquote>
+<hr>
+<h2 id="第-6-章：服务器实时监控、深度诊断与-Ping-Test"><a href="#第-6-章：服务器实时监控、深度诊断与-Ping-Test" class="headerlink" title="第 6 章：服务器实时监控、深度诊断与 Ping Test"></a>第 6 章：服务器实时监控、深度诊断与 Ping Test</h2><h3 id="6-1-右侧系统信息实时监控面板"><a href="#6-1-右侧系统信息实时监控面板" class="headerlink" title="6.1 右侧系统信息实时监控面板"></a>6.1 右侧系统信息实时监控面板</h3><ul>
+<li><strong>前置条件</strong>：当前焦点处于已连接的远程 SSH 会话。</li>
+<li><strong>入口</strong>：点击最右侧栏顶部的 <strong>「系统信息」</strong> 图标（<code>⌘+4</code> &#x2F; <code>Alt+4</code>）。</li>
+<li><strong>功能展示</strong>：<ol>
+<li>顶部展示服务器 IP 与一键 <strong>「复制」</strong> 按钮；</li>
+<li>蓝色主按钮 <strong>「系统信息」</strong>（点击打开独立顶层窗口「服务器深度诊断」）；</li>
+<li>基本信息（系统版本、运行时间、Load 负载）与实时动态胶囊条（CPU、内存、交换 Swap、磁盘）；</li>
+<li>磁盘挂载点明细表格（文件系统 &#x2F; 挂载点 &#x2F; 总大小 &#x2F; 已用 &#x2F; 可用）与底部实时网络上行&#x2F;下行吞吐速率监测。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 25] 右侧系统信息实时监控面板</strong><br><img src="/images/bovinishell/25-%E7%B3%BB%E7%BB%9F%E4%BF%A1%E6%81%AF%E5%AE%9E%E6%97%B6%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF.png" alt="截图 25 右侧系统信息实时监控面板"></p>
+</blockquote>
+<h3 id="6-2-独立顶层窗口「服务器深度诊断」（6-大排障维度）"><a href="#6-2-独立顶层窗口「服务器深度诊断」（6-大排障维度）" class="headerlink" title="6.2 独立顶层窗口「服务器深度诊断」（6 大排障维度）"></a>6.2 独立顶层窗口「服务器深度诊断」（6 大排障维度）</h3><ul>
+<li><strong>入口</strong>：点击右侧系统信息面板的蓝色主按钮 <strong>「系统信息」</strong>。</li>
+<li><strong>窗口特性</strong>：完全独立的无主顶层窗口（支持自由拖至副屏、多机并行打开对比，全 6 大分类页深浅主题圆角表格边框与 2x Retina 滚动条补角精准对齐），顶栏支持：健康&#x2F;告警徽标（14 类基线告警）、<strong>自动刷新</strong>（关闭 &#x2F; 3s &#x2F; 5s &#x2F; 10s）、一键 <strong>「置顶 &#x2F; 已置顶」</strong>、手动 <strong>「刷新」</strong>（<code>⌘+R</code> &#x2F; <code>Ctrl+R</code>）与 <strong>「导出报告」</strong>（Markdown &#x2F; JSON）。</li>
+<li><strong>6 大排障维度</strong>：<ol>
+<li><strong>总览与健康诊断</strong>：14 类基线告警卡片、CPU 细分（<code>us/sy/wa/st/id</code>）、内存构成（<code>Buffers/Cached/Slab</code>）、硬件&#x2F;内核&#x2F;虚拟化&#x2F;NTP 基线。</li>
+<li><strong>进程与资源</strong>：Top CPU &#x2F; Top 内存 &#x2F; 异常进程（<code>Z</code> 僵尸、<code>D</code> 不可中断），右键进程行一键向终端下发 <code>lsof -p</code>、线程栈或带确认的 <code>kill -15</code>。</li>
+<li><strong>存储与 Inode</strong>：一键隐藏 <code>overlay/tmpfs/snap</code> 虚拟挂载，并列查看空间与 Inode 水位、<code>lsblk</code> 物理盘（自动区分 SSD&#x2F;NVMe 与 HDD）及磁盘 I&#x2F;O；右键下发 <code>du -shx</code> 大目录排查。</li>
+<li><strong>网络与监听端口</strong>：<code>ESTABLISHED / TIME_WAIT / CLOSE_WAIT / LISTEN / SYN_RECV</code> 状态卡片、默认路由&#x2F;DNS、<code>ss -tulnp</code> 监听端口搜索及网卡丢包统计。</li>
+<li><strong>服务与容器运行时</strong>：Systemd 失败&#x2F;活跃服务、Docker&#x2F;Podman 容器、JVM 进程（<code>jps</code>）、NVIDIA GPU 与 Crontab。</li>
+<li><strong>内核参数与安全</strong>：全局句柄水位 <code>fs.file-nr</code>、<code>ulimit</code>、sysctl 核心参数、SELinux&#x2F;防火墙、SSH 失败登录统计、OOM Killer 历史、<code>dmesg</code> 严重错误与 <code>last</code> 登录审计。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 26] 独立窗口「服务器深度诊断」— 总览与健康诊断</strong><br><img src="/images/bovinishell/26-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E6%80%BB%E8%A7%88%E5%81%A5%E5%BA%B7%E8%AF%8A%E6%96%AD.png" alt="截图 26 独立窗口服务器深度诊断 总览与健康诊断"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 27] 「服务器深度诊断」— 进程与资源 &#x2F; 存储与 Inode</strong><br><img src="/images/bovinishell/27-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%AD%98%E5%82%A8.png" alt="截图 27 服务器深度诊断 进程与存储"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 28] 「服务器深度诊断」— 网络与监听端口 &#x2F; 服务容器 &#x2F; 内核与安全</strong><br><img src="/images/bovinishell/28-%E6%B7%B1%E5%BA%A6%E8%AF%8A%E6%96%AD-%E7%BD%91%E7%BB%9C%E6%9C%8D%E5%8A%A1%E4%B8%8E%E5%86%85%E6%A0%B8.png" alt="截图 28 服务器深度诊断 网络服务与内核"></p>
+</blockquote>
+<h3 id="6-3-独立顶层窗口「Ping-Test」（局域网高速扫描与持续监控）"><a href="#6-3-独立顶层窗口「Ping-Test」（局域网高速扫描与持续监控）" class="headerlink" title="6.3 独立顶层窗口「Ping Test」（局域网高速扫描与持续监控）"></a>6.3 独立顶层窗口「Ping Test」（局域网高速扫描与持续监控）</h3><ul>
+<li><strong>入口</strong>：点击顶部标题工具栏右侧 <strong>「搜索项目与会话」</strong> 与 <strong>「更多（⋮）」</strong> 之间的 <strong>Ping Test 雷达图标</strong>。</li>
+<li><strong>窗口特性</strong>：完全独立的顶层 <code>JFrame</code> 窗口，右上角提供 <strong>「置顶 &#x2F; 已置顶」</strong> 按钮；<strong>打开即自动探测本机最优局域网 IPv4 网段并立即启动跨平台免提权并发 ICMP 扫描</strong>。</li>
+<li><strong>核心操作步骤</strong>：<ol>
+<li><strong>参数调整与快捷控制</strong>：可自定义 <strong>IP 前缀</strong>、<strong>主机范围</strong>（<code>1</code>–<code>255</code>）、<strong>超时 (ms)</strong> 与 <strong>线程数</strong>（<code>1</code>–<code>128</code>）；支持按 <strong><code>F5</code></strong> 开始&#x2F;重新扫描、按 <strong><code>Esc</code></strong> 中断当前扫描（空闲时关闭窗口），点击 <strong>「本机网段」</strong> 重新探测默认路由网段。</li>
+<li><strong>高级探测与筛选</strong>：支持勾选 <strong>「仅看在线」</strong>、<strong>「解析 ARP MAC」</strong>（零依赖读取本机 ARP 缓存）与 <strong>「快扫运维端口」</strong>（并发探测 <code>22/80/443/3389/5900</code>）。</li>
+<li><strong>实时统计与 255 格延迟矩阵</strong>：6 项指标卡实时刷新 <strong>在线 &#x2F; 离线 &#x2F; 待扫描 &#x2F; 平均延迟 &#x2F; 用时 &#x2F; 已纳管</strong>；绿色卡片展示主机号与精确延迟，<strong>右上角蓝点</strong>代表已在 BoviniShell 中纳管，<strong>左上角青点</strong>代表已发现开放运维端口；底部详情栏展示完整 IP、状态、延迟、MAC、开放端口与纳管会话名。</li>
+<li><strong>运维闭环右键菜单与双击动作</strong>：双击已纳管主机直连 SSH 会话，双击未纳管主机一键预填 IP 弹出「新建 SSH 会话」；右键支持直连&#x2F;新建 SSH、复制 IP&#x2F;MAC、快扫端口与 <strong>单机持续 Ping 监控</strong>（底部 1 秒周期统计已发包、丢包率与平均延迟）。</li>
+<li><strong>结果导出</strong>：点击 <strong>「导出 CSV」</strong> 或 <strong>「导出 JSON」</strong> 原子保存扫描报告。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 29] 独立窗口「Ping Test」</strong><br><img src="/images/bovinishell/29-%E7%8B%AC%E7%AB%8B%E7%AA%97%E5%8F%A3PingTest%E5%B1%80%E5%9F%9F%E7%BD%91%E6%89%AB%E6%8F%8F.png" alt="截图 29 独立窗口 Ping Test"></p>
+</blockquote>
+<hr>
+<h2 id="第-7-章：SSH-密钥管理、国密-SM2-与硬件安全密钥"><a href="#第-7-章：SSH-密钥管理、国密-SM2-与硬件安全密钥" class="headerlink" title="第 7 章：SSH 密钥管理、国密 SM2 与硬件安全密钥"></a>第 7 章：SSH 密钥管理、国密 SM2 与硬件安全密钥</h2><h3 id="7-1-密钥全生命周期管理"><a href="#7-1-密钥全生命周期管理" class="headerlink" title="7.1 密钥全生命周期管理"></a>7.1 密钥全生命周期管理</h3><ul>
+<li><strong>入口</strong>：点击最右侧栏第 3 个图标 <strong>「SSH 密钥管理」</strong>（<code>⌘+6</code> &#x2F; <code>Alt+6</code>）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>顶部搜索框支持按 <strong>密钥名称</strong> 或 <strong>私钥路径</strong> 实时过滤（密钥列表采用统一四边圆角灰线边框）。</li>
+<li><strong>导入已有私钥</strong>：点击 <strong>「导入私钥…」</strong>，选择本机私钥文件并指定别名。</li>
+<li><strong>生成新密钥对</strong>：点击 <strong>「生成新密钥…」</strong>，输入名称与算法类型（Ed25519 &#x2F; RSA &#x2F; ECDSA）自动生成并落盘。</li>
+<li><strong>生成国密 SM2 密钥</strong>：点击 <strong>「生成国密 SM2 密钥」</strong>，基于 BouncyCastle 生成商用密码标准 SM2 密钥对。</li>
+<li><strong>加载 PKCS#11 硬件密钥</strong>：接入 YubiKey &#x2F; 智能卡 &#x2F; HSM 后，点击 <strong>「硬件密钥」</strong> 并输入硬件 PIN 码，私钥永不出卡即可用于 SSH 免密认证。</li>
+<li><strong>公钥预览与操作</strong>：单击任意密钥下方即时展示完整 <strong>公钥内容</strong>，点击 <strong>「复制公钥」</strong> 一键复制；双击或右键密钥项可编辑别名&#x2F;路径，点击 <strong>「移除」</strong> 仅从列表解绑（不删磁盘私钥文件）。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 30] 右侧 SSH 密钥管理面板</strong><br><img src="/images/bovinishell/30-SSH%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86.png" alt="截图 30 右侧 SSH 密钥管理面板"></p>
+</blockquote>
+<hr>
+<h2 id="第-8-章：内置-MCP-2025-06-18-服务、治理面板与运维知识库（Local-RAG）"><a href="#第-8-章：内置-MCP-2025-06-18-服务、治理面板与运维知识库（Local-RAG）" class="headerlink" title="第 8 章：内置 MCP 2025-06-18 服务、治理面板与运维知识库（Local RAG）"></a>第 8 章：内置 MCP 2025-06-18 服务、治理面板与运维知识库（Local RAG）</h2><h3 id="8-1-开启嵌入式-MCP-2025-06-18-服务与企业级治理配置"><a href="#8-1-开启嵌入式-MCP-2025-06-18-服务与企业级治理配置" class="headerlink" title="8.1 开启嵌入式 MCP 2025-06-18 服务与企业级治理配置"></a>8.1 开启嵌入式 MCP 2025-06-18 服务与企业级治理配置</h3><ul>
+<li><strong>入口</strong>：打开 <strong>「设置 -&gt; MCP 服务」</strong>（<code>⌘+,</code> &#x2F; <code>Ctrl+Alt+S</code>）。</li>
+<li><strong>操作步骤（v1.0.1 四阶段架构升级）</strong>：<ol>
+<li><strong>运行态摘要与服务开关</strong>：顶部实时展示 <code>运行中 · 127.0.0.1:1997/mcp · 协议 2025-06-18 · 24 项工具 · 活跃会话 · 后台作业</code>；勾选 <strong>「启用本地嵌入式 MCP Server」</strong>，统一采用 <code>Authorization: Bearer</code> 256-bit 随机 Token 常量时间校验（已彻底废弃 URL <code>?token=</code> 传参），支持一键 <strong>「重新生成」</strong> Token。</li>
+<li><strong>安全审批策略与防线</strong>：选择四档护栏（<code>只读观察</code> &#x2F; <code>草稿审阅</code> &#x2F; <code>协同审批（推荐）</code> &#x2F; <code>自动托管</code>），与右侧 MCP 监控面板实时双向同步；勾选脱敏敏感输出、SFTP 覆写自动保留 <code>.bovini.bak</code> 备份、高敏凭据文件读取防护。</li>
+<li><strong>审批租约、限流与生产环境识别（5 项治理参数）</strong>：按需配置 <strong>审批弹窗超时（秒）</strong>、<strong>授权租约时长（分钟）</strong>、<strong>变更限流频率（次&#x2F;分）</strong>、<strong>连续拦截熔断（次）</strong> 与 <strong>生产环境识别词</strong>（如 <code>10.100.,pay-,core-,prod</code>，命中后强制降级人工审批）。</li>
+<li><strong>高权限工具域按需热开关（4 项）</strong>：随时热启停 <strong>异步后台长作业</strong>（<code>bovini_job_start/poll/stop</code>）、<strong>多机批量执行与自动化剧本</strong>（<code>bovini_ssh_exec_many/playbook_run</code>）、<strong>SSH 临时端口转发隧道管理</strong>（<code>bovini_tunnel_list/manage</code>）与 <strong>Ping Test 局域网快速扫描</strong>（<code>bovini_lan_ping_scan</code>），关闭即从 <code>tools/list</code> 隐藏并拒绝调用。</li>
+<li><strong>多格式客户端接入与连通自检</strong>：选择 <strong>客户端格式</strong>——<code>Cursor / Windsurf / Antigravity (JSON)</code>、<code>Codex CLI (~/.codex/config.toml)</code> 或 <code>Claude Code (CLI 命令)</code>，使用快捷操作按钮一键 <strong>「复制配置」</strong>、打开 <strong>「使用说明」</strong> 或执行异步回环 <strong>「连通自检」</strong>（检测协议版本、就绪工具数与耗时）。</li>
+<li>可选配置 <strong>AI 诊断大模型端点 &#x2F; API 密钥 &#x2F; 模型名称</strong>，点击 <strong>「应用 &#x2F; 确定」</strong> 立即生效。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 31] 设置 -&gt; MCP 服务配置页（2025-06-18 治理面板）</strong><br><img src="/images/bovinishell/31-%E8%AE%BE%E7%BD%AEMCP%E6%9C%8D%E5%8A%A12025%E6%B2%BB%E7%90%86%E9%9D%A2%E6%9D%BF.png" alt="截图 31 设置 MCP 服务 2025 治理面板"></p>
+</blockquote>
+<h3 id="8-2-右侧「MCP-服务」监控面板与-2025-使用说明模板库"><a href="#8-2-右侧「MCP-服务」监控面板与-2025-使用说明模板库" class="headerlink" title="8.2 右侧「MCP 服务」监控面板与 2025 使用说明模板库"></a>8.2 右侧「MCP 服务」监控面板与 2025 使用说明模板库</h3><ul>
+<li><strong>入口</strong>：点击最右侧栏第 4 个图标 <strong>「MCP 服务」</strong>。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li><strong>状态监控与审批等级双向同步快切</strong>：顶栏下方显示实时运行状态；右侧策略下拉菜单与「设置 -&gt; MCP 服务」实时双向联动，危急时刻可一键切回 <strong>「只读观察」</strong> 止血熔断（立即吊销全部临时租约并强停在途危险调用）。</li>
+<li><strong>升级版「使用说明」模板库</strong>：点击顶栏右上角 <strong>「使用说明」</strong>，打开 <strong>「BoviniShell MCP 使用说明与提问模板」</strong>（协议 <code>2025-06-18</code>），包含三个标签页并支持一键复制与全量 Markdown 复制：<ul>
+<li><code>规范与万能模板</code>（含 <code>AGENTS.md</code> 全局规范）；</li>
+<li><strong><code>8 大实战场景</code></strong>（服务器深度体检、故障排障、SFTP Patch 精准改配置、后台长作业&#x2F;构建、多机批量巡检、临时隧道、局域网扫描、知识沉淀）；</li>
+<li><code>MCP 能力速查</code>（<strong>24 项内置 Tools &#x2F; 5 项 Resources &#x2F; 4 套 Resource Templates &#x2F; 2 套 Prompts</strong> 全量分类速查表）。</li>
+</ul>
+</li>
+<li><strong>问答级实时审计卡片与按天日志跳转</strong>：流式展示按单轮聚合的调用卡片；<strong>双击任意审计卡片</strong>，在中央编辑器打开当天全量日志 <code>logs/mcp/mcp-yyyy-MM-dd.log</code> 并<strong>自动高亮定位至整轮起止行区间</strong>。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 32] 右侧「MCP 服务」监控面板</strong><br><img src="/images/bovinishell/32-MCP%E6%9C%8D%E5%8A%A1%E7%9B%91%E6%8E%A7%E9%9D%A2%E6%9D%BF.png" alt="截图 32 右侧 MCP 服务监控面板"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 33] MCP 使用说明与提问模板弹窗（8 大实战场景与 24 项能力）</strong><br><img src="/images/bovinishell/33-MCP%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E2025.png" alt="截图 33 MCP 使用说明与提问模板弹窗"></p>
+</blockquote>
+<h3 id="8-3-AI-操作人工审批弹窗（GUARDED-协同审批模式）"><a href="#8-3-AI-操作人工审批弹窗（GUARDED-协同审批模式）" class="headerlink" title="8.3 AI 操作人工审批弹窗（GUARDED 协同审批模式）"></a>8.3 AI 操作人工审批弹窗（GUARDED 协同审批模式）</h3><ul>
+<li><strong>触发方式</strong>：将安全策略设为 <strong>「协同审批」</strong>，当外部 AI 请求执行非只读命令或修改配置（含 SFTP <code>write/patch/delete</code>）时自动弹出（若外部 AI 主动发送 <code>notifications/cancelled</code> 取消请求，弹窗自动关闭）。</li>
+<li><strong>弹窗交互说明</strong>：<ol>
+<li>顶部展示风险徽标（<code>生产环境</code> &#x2F; <code>高敏防护</code> &#x2F; <code>状态变更</code>）、目标会话与工具名；</li>
+<li>若为文件修改，中间区域呈现 <strong>Unified Diff 变更预览</strong>；</li>
+<li>底部提供 4 种决策与倒计时自动拒绝：<strong>「放行本次」</strong>、<strong>「本会话 N 分钟同类放行」</strong>、<strong>「仅填入草稿」</strong>、<strong>「拒绝拦截」</strong>。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 34] MCP 安全护栏 — AI 操作审批确认弹窗</strong><br><img src="/images/bovinishell/34-MCP%E5%AE%89%E5%85%A8%E5%AE%A1%E6%89%B9%E5%BC%B9%E7%AA%97.png" alt="截图 34 MCP 安全审批弹窗"></p>
+</blockquote>
+<h3 id="8-4-右侧「运维知识库-RAG-」：8-套-SRE-手册、新增手册与占位符填参"><a href="#8-4-右侧「运维知识库-RAG-」：8-套-SRE-手册、新增手册与占位符填参" class="headerlink" title="8.4 右侧「运维知识库 (RAG)」：8 套 SRE 手册、新增手册与占位符填参"></a>8.4 右侧「运维知识库 (RAG)」：8 套 SRE 手册、新增手册与占位符填参</h3><ul>
+<li><strong>入口</strong>：点击最右侧栏最下方第 6 个图标 <strong>「运维知识库 (RAG)」</strong>（已与自动化运维剧本彻底隔离，专注 Markdown 私有排查知识）。</li>
+<li><strong>操作步骤（v1.0.1 重大升级）</strong>：<ol>
+<li><strong>内置 8 套高级 SRE 生产排查 Runbook</strong>：首次启动自动初始化覆盖 30s 黄金体检、磁盘满&#x2F;幽灵句柄与 IO、Linux TCP&#x2F;FD、JVM OOM&#x2F;CPU、MySQL&#x2F;Redis 慢查、Nginx&#x2F;TLS&#x2F;DNS、Kubernetes Pod&#x2F;Node 及 Docker&#x2F;systemd 的实战手册。</li>
+<li><strong>混合语义检索与智能脚本执行</strong>：<ul>
+<li>输入自然语言或报错码通过 <strong>BM25F + 堆外 Int8 量化向量 RRF</strong> 纯离线召回；</li>
+<li>命中单行命令时右下角显示 <strong>「填入终端草稿」</strong>；</li>
+<li>命中多行排查脚本时自动切换为 <strong>「载入命令编辑器」</strong>，若脚本内含 <code>&lt;PARAM&gt;</code> &#x2F; <code>{{PARAM}}</code> 占位符，自动弹出 <strong>「填写排查脚本参数」</strong> 弹窗交互填参后再以草稿态载入底部命令编辑器审核执行；</li>
+<li>点击 <strong>「定位原文」</strong> 直接在中央编辑器打开对应 <code>.md</code> 手册并定位行号。</li>
+</ul>
+</li>
+<li><strong>新增知识手册入口（<code>+</code>）</strong>：点击顶栏中间的 <strong><code>+</code>（新增知识手册）</strong> 按钮，打开 <strong>「新增运维知识手册」</strong> 弹窗，输入 <strong>手册标题</strong>、<strong>检索标签（逗号分隔自动去重）</strong> 与 Markdown 正文（自带默认 SRE 排查骨架，支持 <code>⌘/Ctrl+Enter</code> 快速创建）；点击 <strong>「创建并打开」</strong> 自动防重名落盘、实时重建索引并在中央编辑器打开（后续保存自动增量更新索引）。</li>
+<li>顶栏左侧和右侧按钮分别支持 <strong>「重建索引」</strong> 与 <strong>「打开知识目录」</strong>（<code>runbooks/*.md</code> 自动随云同步备份，<code>rag/*.mmap</code> 本地派生索引自动隔离）。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 35] 右侧「运维知识库 (RAG)」面板</strong><br><img src="/images/bovinishell/35-%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E5%BA%93RAG.png" alt="截图 35 右侧运维知识库 RAG 面板"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 36] 新增运维知识手册弹窗</strong><br><img src="/images/bovinishell/36-%E6%96%B0%E5%A2%9E%E8%BF%90%E7%BB%B4%E7%9F%A5%E8%AF%86%E6%89%8B%E5%86%8C%E5%BC%B9%E7%AA%97.png" alt="截图 36 新增运维知识手册弹窗"></p>
+</blockquote>
+<hr>
+<h2 id="第-9-章：零知识云端同步与-IDEA-级原生-Git-工作台"><a href="#第-9-章：零知识云端同步与-IDEA-级原生-Git-工作台" class="headerlink" title="第 9 章：零知识云端同步与 IDEA 级原生 Git 工作台"></a>第 9 章：零知识云端同步与 IDEA 级原生 Git 工作台</h2><h3 id="9-1-配置无服务器云端同步"><a href="#9-1-配置无服务器云端同步" class="headerlink" title="9.1 配置无服务器云端同步"></a>9.1 配置无服务器云端同步</h3><ul>
+<li><strong>入口</strong>：打开 <strong>「设置 -&gt; 云端同步」</strong>（<code>⌘+,</code> &#x2F; <code>Ctrl+Alt+S</code>），或在未配置时点击左侧栏 <code>Commit</code> &#x2F; <code>Git</code> 图标并在引导弹窗中点击 <strong>「前往设置」</strong>。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>勾选 <strong>「启用无服务器云端同步」</strong>。</li>
+<li>在 <strong>「存储后端类型」</strong> 中选择私有 Git 仓库平台：<strong><code>GitHub</code></strong>、<strong><code>Gitee</code></strong> 或 <strong><code>GitLab</code></strong>（支持自建域名与嵌套子组；严格遵循显式 Commit 契约，绝不后台静默提交；Windows 与 macOS 跨端同步自动自愈本地路径）。</li>
+<li><strong>仓库与本机 Git 配置</strong>：点击 <strong>「自动检测」</strong> &#x2F; <strong>「测试」</strong> 验证本机 Git 环境与提交者身份；输入远端仓库地址与个人访问令牌，点击 <strong>「拉取信息」</strong> 自动填充所属者&#x2F;仓库名&#x2F;分支，点击 <strong>「测试连接」</strong> 验证连通性。</li>
+<li><strong>零知识端到端加密</strong>：选择国际标准 <code>AES-256-GCM + PBKDF2-SHA256</code> 或国密标准 <code>SM4-128-GCM + PBKDF2-SM3</code>，配置 <strong>同步主密码</strong> 与 <strong>本机设备标识</strong>。</li>
+<li>勾选同步范围（会话、项目、SSH 密钥条目、打包私钥载荷、快捷指令、命令历史），顶部支持 <strong>「智能同步」</strong>、<strong>「推送至云端」</strong>、<strong>「从云端拉取」</strong> 与 <strong>「本地还原点…」</strong>（每次拉取前自动保留最近 5 份 ZIP 备份）。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 37] 设置 -&gt; 云端同步配置页</strong><br><img src="/images/bovinishell/37-%E8%AE%BE%E7%BD%AE%E4%BA%91%E7%AB%AF%E5%90%8C%E6%AD%A5%E9%85%8D%E7%BD%AE%E9%A1%B5.png" alt="截图 37 设置云端同步配置页"></p>
+</blockquote>
+<h3 id="9-2-左侧「Commit」面板（显式变更审查、Diff-与提交）"><a href="#9-2-左侧「Commit」面板（显式变更审查、Diff-与提交）" class="headerlink" title="9.2 左侧「Commit」面板（显式变更审查、Diff 与提交）"></a>9.2 左侧「Commit」面板（显式变更审查、Diff 与提交）</h3><ul>
+<li><strong>入口</strong>：点击最左侧栏上方的 <strong>「Commit」</strong> 图标（带状态角标：绿&#x3D;最新、蓝&#x3D;同步中&#x2F;远端有更新、橙&#x3D;冲突、红&#x3D;异常）。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li>中部上区 <strong>Changes</strong> 树按 IDEA 标准配色展示所有变更文件（Modified 蓝 &#x2F; Added 绿 &#x2F; Deleted 灰红），支持勾选本次提交范围（右键菜单已精简，聚焦高频核心动作）。</li>
+<li><strong>双击任意变更文件</strong>（或点击顶部 Show Diff 图标），弹出 <strong>双栏行级 Diff 对比窗口</strong>。</li>
+<li>中部下区填写 <strong>Commit Message</strong>（支持勾选 <code>Amend</code> 与选用 <code>last commit ▾</code> 历史消息），点击 <strong>「Commit」</strong> 或 <strong>「Commit and Push…」</strong> 显式提交并推送。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 38] 左侧「Commit」面板</strong><br><img src="/images/bovinishell/38-Commit%E9%9D%A2%E6%9D%BF.png" alt="截图 38 左侧 Commit 面板"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 39] 双栏行级文件 Diff 对比弹窗</strong><br><img src="/images/bovinishell/39-%E5%8F%8C%E6%A0%8F%E6%96%87%E4%BB%B6Diff%E5%BC%B9%E7%AA%97.png" alt="截图 39 双栏行级文件 Diff 对比弹窗"></p>
+</blockquote>
+<h3 id="9-3-底部「Git」版本历史工作台（IDEA-风格）"><a href="#9-3-底部「Git」版本历史工作台（IDEA-风格）" class="headerlink" title="9.3 底部「Git」版本历史工作台（IDEA 风格）"></a>9.3 底部「Git」版本历史工作台（IDEA 风格）</h3><ul>
+<li><strong>入口</strong>：点击最左侧栏最下方的 <strong>「Git」</strong> 图标。</li>
+<li><strong>操作步骤</strong>：<ol>
+<li><strong>Log 标签页</strong>：左栏本地&#x2F;远端分支与 Tag 筛选树 + 中栏彩色多分支拓扑演进图 + 右栏提交详情与变更文件树（点击 <strong>「Diff」</strong> 查看该提交文件差异）。</li>
+<li><strong>Console 标签页</strong>：实时查看 Git 命令执行流水，并可在底部直接执行 Git 指令。</li>
+<li><strong>冲突处理</strong>：双端均有修改时弹出 <strong>「检测到云同步数据冲突」</strong>，支持「智能合并并推送 &#x2F; 以云端覆盖本机 &#x2F; 强制以本机覆盖云端」。</li>
+</ol>
+</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 40] 底部「Git」版本历史工作台</strong><br><img src="/images/bovinishell/40-Git%E7%89%88%E6%9C%AC%E5%8E%86%E5%8F%B2%E5%B7%A5%E4%BD%9C%E5%8F%B0.png" alt="截图 40 底部 Git 版本历史工作台"></p>
+</blockquote>
+<hr>
+<h2 id="第-10-章：通知中心、全局异常提示与系统设置中心全景"><a href="#第-10-章：通知中心、全局异常提示与系统设置中心全景" class="headerlink" title="第 10 章：通知中心、全局异常提示与系统设置中心全景"></a>第 10 章：通知中心、全局异常提示与系统设置中心全景</h2><h3 id="10-1-右侧「通知」面板与新版全局异常提示弹窗"><a href="#10-1-右侧「通知」面板与新版全局异常提示弹窗" class="headerlink" title="10.1 右侧「通知」面板与新版全局异常提示弹窗"></a>10.1 右侧「通知」面板与新版全局异常提示弹窗</h3><ul>
+<li><strong>右侧「通知」面板（<code>⌘+5</code> &#x2F; <code>Alt+5</code>）</strong>：SSH 连接状态、测试连接结果、云同步更新或异常报错均实时推送至时间轴，未读时右侧栏点亮绿色（常规）或红色（错误）角标，支持一键 <strong>「清除所有」</strong>。</li>
+<li><strong>全局异常提示弹窗（v1.0.1 UI 升级）</strong>：当发生连接认证失败、网络超时或程序异常时，弹出统一采用 <code>34px</code> 标准融合标题栏与通栏上下分割线的异常提示框（适配壁纸毛玻璃与深浅主题热切），支持切换 <strong>「显示详细信息 &#x2F; 隐藏详细信息」</strong> 审阅完整堆栈与 <strong>「发送日志」</strong>。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 41] 右侧「通知」面板</strong><br><img src="/images/bovinishell/41-%E9%80%9A%E7%9F%A5%E9%9D%A2%E6%9D%BF.png" alt="截图 41 右侧通知面板"></p>
+</blockquote>
+<blockquote>
+<p>📷 <strong>[截图 42] 全局异常提示弹窗</strong><br><img src="/images/bovinishell/42-%E5%85%A8%E5%B1%80%E5%BC%82%E5%B8%B8%E6%8F%90%E7%A4%BA%E5%BC%B9%E7%AA%97.png" alt="截图 42 全局异常提示弹窗"></p>
+</blockquote>
+<h3 id="10-2-系统设置中心全量模块导览"><a href="#10-2-系统设置中心全量模块导览" class="headerlink" title="10.2 系统设置中心全量模块导览"></a>10.2 系统设置中心全量模块导览</h3><ul>
+<li><strong>入口</strong>：按 <code>⌘ + ,</code>（macOS）或 <code>Ctrl + Alt + S</code>（Windows&#x2F;Linux），或点击顶栏「更多（⋮）」-&gt; <strong>「设置」</strong>。左侧支持 <strong>「搜索设置…」</strong> 实时中英文模糊过滤导航树。</li>
+</ul>
+<h4 id="①-外观与行为-→-外观"><a href="#①-外观与行为-→-外观" class="headerlink" title="① 外观与行为 → 外观"></a>① 外观与行为 → 外观</h4><ul>
+<li><strong>无重启深浅主题实时热切换</strong>（同步刷新全工作区、活跃终端与 macOS 原生毛玻璃；仅语言切换需重启）、界面字体与紧凑排版、四边毛玻璃半透明与 RGB 边框色、全局统一选中颜色，以及 <strong>全局与 62 个独立矢量 SVG 图标自定义配色画廊</strong>（左键单图标配色、右键恢复跟随全局）。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 43] 设置 -&gt; 外观（深浅主题热切换与 62 个 SVG 图标配色）</strong><br><img src="/images/bovinishell/43-%E8%AE%BE%E7%BD%AE%E5%A4%96%E8%A7%82%E4%B8%8ESVG%E5%9B%BE%E6%A0%87%E9%85%8D%E8%89%B2.png" alt="截图 43 设置外观与 SVG 图标配色"></p>
+</blockquote>
+<h4 id="②-外观与行为-→-区域背景（主体-弹框）"><a href="#②-外观与行为-→-区域背景（主体-弹框）" class="headerlink" title="② 外观与行为 → 区域背景（主体 &#x2F; 弹框）"></a>② 外观与行为 → 区域背景（主体 &#x2F; 弹框）</h4><ul>
+<li><strong>主体（左 &#x2F; 中 &#x2F; 右 &#x2F; 下 4 区域）</strong> 与 <strong>弹框（窗 &#x2F; 菜 &#x2F; 浮 3 区域）</strong> 独立可视化微缩图点选配置壁纸、适应模式与不透明度，支持右上角 <strong>「导入主题包…」</strong> 批量导入。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 44] 设置 -&gt; 区域背景（主体 4 区与弹框 3 区微缩预览）</strong><br><img src="/images/bovinishell/44-%E8%AE%BE%E7%BD%AE%E5%8C%BA%E5%9F%9F%E8%83%8C%E6%99%AF%E5%A3%81%E7%BA%B8.png" alt="截图 44 设置区域背景壁纸"></p>
+</blockquote>
+<h4 id="③-外观与行为-→-系统与常规（含文件选择器水平滚动速度设置）"><a href="#③-外观与行为-→-系统与常规（含文件选择器水平滚动速度设置）" class="headerlink" title="③ 外观与行为 → 系统与常规（含文件选择器水平滚动速度设置）"></a>③ 外观与行为 → 系统与常规（含文件选择器水平滚动速度设置）</h4><ul>
+<li>配置 <strong>「启动时自动恢复上次活跃会话」</strong>、<strong>「退出应用时二次确认」</strong>、查看工作区配置路径；</li>
+<li><strong>文件与文件夹选择器 — 水平滚动速度（v1.0.1 新增）</strong>：通过 <code>1% ~ 100%</code> 满量程滑块（默认 <code>50%</code> 居中，100% 为系统原始速度）调节所有文件&#x2F;文件夹选择弹窗的横滑灵敏度并内置防抖，无重启即时生效。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 45] 设置 -&gt; 系统与常规（含文件选择器水平滚动速度滑块）</strong><br><img src="/images/bovinishell/45-%E8%AE%BE%E7%BD%AE%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%B8%B8%E8%A7%84-%E6%96%87%E4%BB%B6%E9%80%89%E6%8B%A9%E5%99%A8%E6%BB%9A%E5%8A%A8%E9%80%9F%E5%BA%A6.png" alt="截图 45 设置系统与常规 文件选择器滚动速度"></p>
+</blockquote>
+<h4 id="④-终端设置-→-显示与字体-连接与超时"><a href="#④-终端设置-→-显示与字体-连接与超时" class="headerlink" title="④ 终端设置 → 显示与字体 &#x2F; 连接与超时"></a>④ 终端设置 → 显示与字体 &#x2F; 连接与超时</h4><ul>
+<li><strong>显示与字体</strong>：等宽字体&#x2F;字号、光标样式、内联自动补全、关键字高亮、AI 错误流感知开关、堆外 Memory Map 零拷贝回滚缓冲区（<code>2MB ~ 256MB</code>，默认 <code>8MB</code>）、GPU 硬件加速管线状态及终端文本选区实时预览。</li>
+<li><strong>连接与超时</strong>：默认 SSH 端口、连接超时、心跳保活、客户端空闲断开策略（默认永不超时）与 4 级主机公钥校验策略。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 46] 设置 -&gt; 终端显示与字体</strong><br><img src="/images/bovinishell/46-%E8%AE%BE%E7%BD%AE%E7%BB%88%E7%AB%AF%E6%98%BE%E7%A4%BA%E4%B8%8E%E5%BF%AB%E6%8D%B7%E9%94%AE%E5%85%B3%E4%BA%8E.png" alt="截图 46 设置终端显示与字体"></p>
+</blockquote>
+<h4 id="⑤-快捷键中心（Keymap）"><a href="#⑤-快捷键中心（Keymap）" class="headerlink" title="⑤ 快捷键中心（Keymap）"></a>⑤ 快捷键中心（Keymap）</h4><ul>
+<li>集中展示 <strong>6 大分类共 41 项</strong>全平台快捷键目录，支持按中英文操作名与按键组合实时过滤。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 47] 设置 -&gt; 快捷键中心（Keymap）</strong><br><img src="/images/bovinishell/47-%E8%AE%BE%E7%BD%AE%E5%BF%AB%E6%8D%B7%E9%94%AE%E4%B8%AD%E5%BF%83.png" alt="截图 47 设置快捷键中心"></p>
+</blockquote>
+<h4 id="⑥-运行环境、编辑器与脚本、导入导出与关于自动更新"><a href="#⑥-运行环境、编辑器与脚本、导入导出与关于自动更新" class="headerlink" title="⑥ 运行环境、编辑器与脚本、导入导出与关于自动更新"></a>⑥ 运行环境、编辑器与脚本、导入导出与关于自动更新</h4><ul>
+<li><strong>Java 环境</strong>：自动检测本机 JDK 21+ 或指定自定义路径。</li>
+<li><strong>编辑器与脚本</strong>：发送后清空、末尾追加 CR、<code>shfmt</code> 自动检测与剧本默认失败策略。</li>
+<li><strong>导入导出</strong>：5 类配置全量&#x2F;勾选打包 ZIP 或单 JSON 导出，支持覆盖&#x2F;增量合并热加载导入。</li>
+<li><strong>关于与自动更新（v1.0.1 增强）</strong>：查看版本信息、自动检查 GitHub Releases 更新、流式下载并校验 SHA-256 后一键热替换重启；现已支持通过环境变量 <code>BOVINISHELL_UPDATE_TOKEN</code> &#x2F; <code>GITHUB_TOKEN</code>（或 JVM 参数 <code>-Dbovinishell.update.token</code>）访问私有仓库 Release 完成在线更新。</li>
+</ul>
+<blockquote>
+<p>📷 <strong>[截图 48] 设置 -&gt; 导入导出与关于自动更新</strong><br><img src="/images/bovinishell/48-%E8%AE%BE%E7%BD%AE%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%85%B3%E4%BA%8E%E6%9B%B4%E6%96%B0.png" alt="截图 48 设置导入导出与关于更新"></p>
+</blockquote>
+<hr>
+<h2 id="附录：常用快捷键速查表"><a href="#附录：常用快捷键速查表" class="headerlink" title="附录：常用快捷键速查表"></a>附录：常用快捷键速查表</h2><blockquote>
+<p>完整 41 项快捷键均可在 <strong>「设置 -&gt; 快捷键」</strong> 中按关键词实时检索。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="left">分类</th>
+<th align="left">功能操作</th>
+<th align="left">macOS 快捷键</th>
+<th align="left">Windows &#x2F; Linux 快捷键</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>主窗口导航</strong></td>
+<td align="left">新建会话连接</td>
+<td align="left"><code>⌘ + N</code></td>
+<td align="left"><code>Ctrl + Shift + N</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">新建本地终端</td>
+<td align="left"><code>⌘ + T</code></td>
+<td align="left"><code>Ctrl + Shift + T</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">关闭当前标签页</td>
+<td align="left"><code>⌘ + W</code></td>
+<td align="left"><code>Ctrl + F4</code> &#x2F; <code>Ctrl + Shift + W</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">切换下一 &#x2F; 上一标签页</td>
+<td align="left"><code>⌘ + ]</code> &#x2F; <code>⌘ + [</code></td>
+<td align="left"><code>Ctrl + Tab</code> &#x2F; <code>Ctrl + Shift + Tab</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">重新连接当前会话</td>
+<td align="left"><code>⌘ + ⇧ + R</code></td>
+<td align="left"><code>Ctrl + Shift + R</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">切换多终端平铺 &#x2F; 单标签</td>
+<td align="left"><code>⌥ + ⌘ + T</code></td>
+<td align="left"><code>Alt + Shift + T</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">打开系统设置</td>
+<td align="left"><code>⌘ + ,</code></td>
+<td align="left"><code>Ctrl + Alt + S</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">退出应用</td>
+<td align="left"><code>⌘ + Q</code></td>
+<td align="left"><code>Alt + F4</code></td>
+</tr>
+<tr>
+<td align="left"><strong>工具窗口</strong></td>
+<td align="left">显示&#x2F;隐藏 资源管理器</td>
+<td align="left"><code>⌘ + 1</code></td>
+<td align="left"><code>Alt + 1</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">显示&#x2F;隐藏 SFTP 文件传输</td>
+<td align="left"><code>⌘ + 2</code></td>
+<td align="left"><code>Alt + 2</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">显示&#x2F;隐藏 命令编辑器</td>
+<td align="left"><code>⌘ + 3</code></td>
+<td align="left"><code>Alt + 3</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">显示&#x2F;隐藏 系统信息面板</td>
+<td align="left"><code>⌘ + 4</code></td>
+<td align="left"><code>Alt + 4</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">显示&#x2F;隐藏 通知中心</td>
+<td align="left"><code>⌘ + 5</code></td>
+<td align="left"><code>Alt + 5</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">显示&#x2F;隐藏 SSH 密钥管理</td>
+<td align="left"><code>⌘ + 6</code></td>
+<td align="left"><code>Alt + 6</code></td>
+</tr>
+<tr>
+<td align="left"><strong>终端交互</strong></td>
+<td align="left">终端内容查找</td>
+<td align="left"><code>⌘ + F</code></td>
+<td align="left"><code>Ctrl + Shift + F</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">放大 &#x2F; 缩小 &#x2F; 重置字号</td>
+<td align="left"><code>⌘ + =</code> &#x2F; <code>⌘ + -</code> &#x2F; <code>⌘ + 0</code></td>
+<td align="left"><code>Ctrl + =</code> &#x2F; <code>Ctrl + -</code> &#x2F; <code>Ctrl + 0</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">清空屏幕与回滚缓冲区</td>
+<td align="left"><code>⌘ + K</code></td>
+<td align="left"><code>Ctrl + Shift + K</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">唤醒&#x2F;聚焦底部快速命令栏</td>
+<td align="left">双击 <code>Ctrl</code></td>
+<td align="left">双击 <code>Ctrl</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">沉浸最大化 &#x2F; 还原终端区</td>
+<td align="left">双击终端标签栏</td>
+<td align="left">双击终端标签栏</td>
+</tr>
+<tr>
+<td align="left"><strong>编辑与文件</strong></td>
+<td align="left">发送命令至终端（编辑器内）</td>
+<td align="left"><code>⌘ + Enter</code></td>
+<td align="left"><code>Ctrl + Enter</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">保存脚本 &#x2F; 远程配置文件</td>
+<td align="left"><code>⌘ + S</code></td>
+<td align="left"><code>Ctrl + S</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">Shell 脚本格式化</td>
+<td align="left"><code>⌥ + ⌘ + L</code></td>
+<td align="left"><code>Ctrl + Alt + L</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">SFTP 列表原位模糊搜索</td>
+<td align="left">双击「名称」表头 &#x2F; <code>⌘ + F</code></td>
+<td align="left">双击「名称」表头 &#x2F; <code>Ctrl + F</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">刷新 SFTP &#x2F; 深度诊断指标</td>
+<td align="left"><code>⌘ + R</code></td>
+<td align="left"><code>Ctrl + R</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">Ping Test 开始&#x2F;重新扫描（窗口内）</td>
+<td align="left"><code>F5</code></td>
+<td align="left"><code>F5</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">新增手册 &#x2F; 选择起始步骤 快速确认</td>
+<td align="left"><code>⌘ + Enter</code></td>
+<td align="left"><code>Ctrl + Enter</code></td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">关闭当前搜索层 &#x2F; 弹窗（Ping Test 扫描中先停止）</td>
+<td align="left"><code>Esc</code></td>
+<td align="left"><code>Esc</code></td>
+</tr>
+</tbody></table>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="大放厥词成 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="大放厥词成 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/BoviniShell/" rel="tag"># BoviniShell</a>
+              <a href="/tags/SSH/" rel="tag"># SSH</a>
+              <a href="/tags/SFTP/" rel="tag"># SFTP</a>
+              <a href="/tags/MCP/" rel="tag"># MCP</a>
+              <a href="/tags/Local-RAG/" rel="tag"># Local RAG</a>
+              <a href="/tags/%E8%BF%90%E7%BB%B4%E5%B7%A5%E5%85%B7/" rel="tag"># 运维工具</a>
+              <a href="/tags/%E6%A1%8C%E9%9D%A2%E7%BB%88%E7%AB%AF/" rel="tag"># 桌面终端</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/23/Google%20Cloud%20Shell%20%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97%EF%BC%9AGCP%20%E8%99%9A%E6%8B%9F%E6%9C%BA%E5%BA%94%E6%80%A5%E7%99%BB%E5%BD%95%E3%80%81%E9%98%B2%E7%81%AB%E5%A2%99%E9%85%8D%E7%BD%AE%E4%B8%8E%20SSH%20%E6%96%AD%E8%BF%9E%E6%8E%92%E9%9A%9C%E5%85%A8%E8%AE%B0%E5%BD%95/" rel="prev" title="Google Cloud Shell 实战指南：GCP 虚拟机应急登录、防火墙配置与 SSH 断连排障全记录">
+                  <i class="fa fa-angle-left"></i> Google Cloud Shell 实战指南：GCP 虚拟机应急登录、防火墙配置与 SSH 断连排障全记录
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/23/Hexo%20%E9%83%A8%E7%BD%B2%20GitHub%20Pages%20%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98%EF%BC%9ASSH%20Permission%20denied%20(publickey)%20%E6%A0%B9%E5%9B%A0%E5%89%96%E6%9E%90%E4%B8%8E%20macOS%20%E9%92%A5%E5%8C%99%E4%B8%B2%E5%85%8D%E5%AF%86%E6%89%98%E7%AE%A1/" rel="next" title="Hexo 部署 GitHub Pages 排障实战：SSH Permission denied (publickey) 根因剖析与 macOS 钥匙串免密托管">
+                  Hexo 部署 GitHub Pages 排障实战：SSH Permission denied (publickey) 根因剖析与 macOS 钥匙串免密托管 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">大放厥词成</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

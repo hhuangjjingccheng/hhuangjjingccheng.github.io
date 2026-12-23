@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="在海外 Linux VPS（如 Google Cloud、AWS、Oracle Cloud 等）上搭建个人或亲友自用的加密隧道，既要兼顾高抗检测能力、跨洋链路吞吐性能，又要做到客户端（尤其是 Shadowrocket）开箱即用、维护成本低。 本文总结了一套目前最成熟的单机方案：VLESS + XTLS-Vision + REALITY（Xray-core）+ 内核 TCP BBR，提供可直接落地的">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战">
+<meta property="og:url" content="http://example.com/2026/12/23/Xray%20VLESS%20REALITY%20%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97%EF%BC%9ABBR%20%E4%BC%98%E5%8C%96%E3%80%81Shadowrocket%20%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%85%A8%E9%93%BE%E8%B7%AF%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98/index.html">
+<meta property="og:site_name" content="你好@世界">
+<meta property="og:description" content="在海外 Linux VPS（如 Google Cloud、AWS、Oracle Cloud 等）上搭建个人或亲友自用的加密隧道，既要兼顾高抗检测能力、跨洋链路吞吐性能，又要做到客户端（尤其是 Shadowrocket）开箱即用、维护成本低。 本文总结了一套目前最成熟的单机方案：VLESS + XTLS-Vision + REALITY（Xray-core）+ 内核 TCP BBR，提供可直接落地的">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-23T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T02:01:20.926Z">
+<meta property="article:author" content="大放厥词成">
+<meta property="article:tag" content="BBR">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="REALITY">
+<meta property="article:tag" content="Shadowrocket">
+<meta property="article:tag" content="VLESS">
+<meta property="article:tag" content="Xray">
+<meta property="article:tag" content="网络运维">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="http://example.com/2026/12/23/Xray%20VLESS%20REALITY%20%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97%EF%BC%9ABBR%20%E4%BC%98%E5%8C%96%E3%80%81Shadowrocket%20%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%85%A8%E9%93%BE%E8%B7%AF%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2026/12/23/Xray%20VLESS%20REALITY%20%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97%EF%BC%9ABBR%20%E4%BC%98%E5%8C%96%E3%80%81Shadowrocket%20%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%85%A8%E9%93%BE%E8%B7%AF%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98/","path":"2026/12/23/Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战/","title":"Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战 | 你好@世界</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">你好@世界</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">后人会愤怒的，不是强权，而是接受强权的人！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-resume"><a href="/resume/" rel="section"><i class="fa fa-id-card fa-fw"></i>简历</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%96%B9%E6%A1%88%E9%80%89%E5%9E%8B%E4%B8%8E%E5%89%8D%E7%BD%AE%E8%AE%A4%E7%9F%A5"><span class="nav-number">1.</span> <span class="nav-text">一、方案选型与前置认知</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%A6%96%E9%80%89-VLESS-XTLS-Vision-REALITY%EF%BC%9F"><span class="nav-number">1.1.</span> <span class="nav-text">1. 为什么首选 VLESS + XTLS-Vision + REALITY？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%99%9A%E9%AB%98%E5%B3%B0%E9%AB%98%E4%B8%A2%E5%8C%85%E8%A1%A5%E5%85%85%E6%96%B9%E6%A1%88"><span class="nav-number">1.2.</span> <span class="nav-text">2. 晚高峰高丢包补充方案</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E7%94%9F%E4%BA%A7%E7%BA%A7%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%E8%84%9A%E6%9C%AC%EF%BC%88deploy-reality-sh%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">二、生产级一键部署脚本（deploy_reality.sh）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81Shadowrocket-%E5%AF%BC%E5%85%A5%E3%80%81%E4%BA%8C%E7%BB%B4%E7%A0%81%E5%A4%8D%E7%8E%B0%E4%B8%8E%E5%8F%82%E6%95%B0%E6%A0%B8%E5%AF%B9"><span class="nav-number">3.</span> <span class="nav-text">三、Shadowrocket 导入、二维码复现与参数核对</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E9%9A%8F%E6%97%B6%E5%A4%8D%E7%8E%B0-URL-%E4%B8%8E%E7%BB%88%E7%AB%AF%E4%BA%8C%E7%BB%B4%E7%A0%81%EF%BC%88%E4%B8%8D%E6%94%B9%E5%8F%98%E5%AF%86%E9%92%A5%EF%BC%89"><span class="nav-number">3.1.</span> <span class="nav-text">1. 随时复现 URL 与终端二维码（不改变密钥）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-Shadowrocket-%E8%8A%82%E7%82%B9%E5%85%B3%E9%94%AE%E5%8F%82%E6%95%B0%E6%A0%B8%E5%AF%B9%E8%A1%A8"><span class="nav-number">3.2.</span> <span class="nav-text">2. Shadowrocket 节点关键参数核对表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%85%AC%E7%BD%91-IP-%E5%8F%98%E6%9B%B4%E5%90%8E%E6%97%A0%E6%8D%9F%E5%88%B7%E6%96%B0%E9%93%BE%E6%8E%A5"><span class="nav-number">3.3.</span> <span class="nav-text">3. 服务器公网 IP 变更后无损刷新链接</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E9%AB%98%E9%A2%91%E7%96%91%E9%9A%BE%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98%E5%A4%8D%E7%9B%98"><span class="nav-number">4.</span> <span class="nav-text">四、高频疑难排障实战复盘</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9D%91-1%EF%BC%9AXray-%E7%8A%B6%E6%80%81-active-running-%EF%BC%8C%E4%BD%86%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%B5%8B%E8%AF%95%E8%8A%82%E7%82%B9%E8%B6%85%E6%97%B6"><span class="nav-number">4.1.</span> <span class="nav-text">坑 1：Xray 状态 active (running)，但客户端测试节点超时</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9D%91-2%EF%BC%9A%E5%90%8C%E4%B8%80%E8%8A%82%E7%82%B9-iPhone-%E5%8F%AF%E7%94%A8%EF%BC%8CMac-%E7%89%88-Shadowrocket-%E4%B8%8D%E5%8F%AF%E7%94%A8%EF%BC%88%E8%BF%94%E5%9B%9E-503-Service-Unavailable%EF%BC%89"><span class="nav-number">4.2.</span> <span class="nav-text">坑 2：同一节点 iPhone 可用，Mac 版 Shadowrocket 不可用（返回 503 Service Unavailable）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9D%91-3%EF%BC%9A%E8%8A%82%E7%82%B9%E6%98%BE%E7%A4%BA%E8%83%BD%E9%80%9A%EF%BC%8C%E4%BD%86%E6%B5%8F%E8%A7%88%E5%99%A8%E6%89%93%E4%B8%8D%E5%BC%80-YouTube-%E6%9E%81%E6%85%A2%E8%B6%85%E6%97%B6"><span class="nav-number">4.3.</span> <span class="nav-text">坑 3：节点显示能通，但浏览器打不开 YouTube &#x2F; 极慢超时</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4%E9%80%9F%E6%9F%A5"><span class="nav-number">5.</span> <span class="nav-text">五、日常运维速查</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">大放厥词成</p>
+  <div class="site-description" itemprop="description">人民必须当家做主！</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">53</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hhuangjjingccheng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hhuangjjingccheng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hhuangjjingccheng@gmail.com" title="E-Mail → mailto:hhuangjjingccheng@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2026/12/23/Xray%20VLESS%20REALITY%20%E4%B8%80%E9%94%AE%E9%83%A8%E7%BD%B2%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97%EF%BC%9ABBR%20%E4%BC%98%E5%8C%96%E3%80%81Shadowrocket%20%E5%AF%BC%E5%85%A5%E4%B8%8E%E5%85%A8%E9%93%BE%E8%B7%AF%E6%8E%92%E9%9A%9C%E5%AE%9E%E6%88%98/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="大放厥词成">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="你好@世界">
+      <meta itemprop="description" content="人民必须当家做主！">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战 | 你好@世界">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Xray VLESS REALITY 一键部署完全指南：BBR 优化、Shadowrocket 导入与全链路排障实战
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-23 10:00:00 / 修改时间：10:01:20" itemprop="dateCreated datePublished" datetime="2026-12-23T10:00:00+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%BF%90%E7%BB%B4%E5%9F%BA%E7%9F%B3/" itemprop="url" rel="index"><span itemprop="name">运维基石</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%BF%90%E7%BB%B4%E5%9F%BA%E7%9F%B3/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/" itemprop="url" rel="index"><span itemprop="name">网络运维</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>在海外 Linux VPS（如 Google Cloud、AWS、Oracle Cloud 等）上搭建个人或亲友自用的加密隧道，既要兼顾<strong>高抗检测能力、跨洋链路吞吐性能</strong>，又要做到<strong>客户端（尤其是 Shadowrocket）开箱即用、维护成本低</strong>。</p>
+<p>本文总结了一套目前最成熟的单机方案：<strong>VLESS + XTLS-Vision + REALITY（Xray-core）+ 内核 TCP BBR</strong>，提供可直接落地的生产级 Shell 部署脚本，并完整复盘从部署、导入 Shadowrocket 到全链路排障（超时、503 拒连、能通却打不开 YouTube、公网 IP 变更）的实战经验。</p>
+<hr>
+<h2 id="一、方案选型与前置认知"><a href="#一、方案选型与前置认知" class="headerlink" title="一、方案选型与前置认知"></a>一、方案选型与前置认知</h2><h3 id="1-为什么首选-VLESS-XTLS-Vision-REALITY？"><a href="#1-为什么首选-VLESS-XTLS-Vision-REALITY？" class="headerlink" title="1. 为什么首选 VLESS + XTLS-Vision + REALITY？"></a>1. 为什么首选 <code>VLESS + XTLS-Vision + REALITY</code>？</h3><ul>
+<li><strong>免域名、免证书维护</strong>：无需购买域名和配置 ACME 证书续期，REALITY 会直接复用真实海外大站（如 <code>www.microsoft.com</code>、<code>www.apple.com</code>）的 TLS 1.3 握手特征。</li>
+<li><strong>强抗主动探测</strong>：无效握手会被透明回落到伪装目标站（返回真实网站的 <code>HTTP/2 200</code>），几乎无明显协议指纹。</li>
+<li><strong>全运营商稳定</strong>：基于 TCP 443 端口，配合内核 <strong>TCP BBR + fq</strong> 拥塞控制，避开国内部分运营商晚高峰对 UDP 的 QoS 限速。</li>
+<li><strong>Shadowrocket 原生支持</strong>：标准 <code>vless://</code> 分享链接或终端二维码可直接一键导入。</li>
+</ul>
+<h3 id="2-晚高峰高丢包补充方案"><a href="#2-晚高峰高丢包补充方案" class="headerlink" title="2. 晚高峰高丢包补充方案"></a>2. 晚高峰高丢包补充方案</h3><p>如果 VPS 属于普通国际线路（非 CN2 GIA &#x2F; AS9929 &#x2F; CMIN2），晚高峰跨洋链路丢包严重，可以在同一台服务器上<strong>额外</strong>并行开一个 UDP 端口部署 <strong>Hysteria2</strong>（Shadowrocket 同样原生支持 <code>hy2://</code> 链接）作为备用加速通道；日常仍优先使用 REALITY（更稳、省电、且不易被公司&#x2F;校园网拦截 UDP）。</p>
+<hr>
+<h2 id="二、生产级一键部署脚本（deploy-reality-sh）"><a href="#二、生产级一键部署脚本（deploy-reality-sh）" class="headerlink" title="二、生产级一键部署脚本（deploy_reality.sh）"></a>二、生产级一键部署脚本（<code>deploy_reality.sh</code>）</h2><p>脚本内置以下工程化细节：</p>
+<ol>
+<li>自动识别系统包管理器（Debian &#x2F; Ubuntu &#x2F; CentOS &#x2F; Rocky &#x2F; AlmaLinux，<code>amd64</code> &#x2F; <code>arm64</code>）；</li>
+<li>自动开启内核 <strong>TCP BBR + fq</strong>，提升高延迟跨洋链路吞吐；</li>
+<li>兼容 <strong>Xray-core 旧版（<code>Private key</code> &#x2F; <code>Public key</code>）与 25.9+&#x2F;26.x 新版（<code>PrivateKey</code> &#x2F; <code>Password</code>）</strong> 的 <code>xray x25519</code> 输出格式；</li>
+<li>自动检测伪装目标 SNI 是否支持 TLS 1.3，并用 <code>xray run -test</code> 预检配置语法；</li>
+<li>路由规则内置 <strong>封禁 BitTorrent（防美国机房 DMCA 版权投诉封机）</strong> 与 <strong>封禁私有网段回环（防 SSRF）</strong>；</li>
+<li>自动放行本机 <code>ufw</code> &#x2F; <code>firewalld</code> 端口，生成 <code>vless://</code> 链接与终端二维码，并保存至 <code>/root/reality_node_info.txt</code>（权限 <code>600</code>）。</li>
+</ol>
+<p>在目标 Linux 服务器上创建并运行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br><span class="line">284</span><br><span class="line">285</span><br><span class="line">286</span><br><span class="line">287</span><br><span class="line">288</span><br><span class="line">289</span><br><span class="line">290</span><br><span class="line">291</span><br><span class="line">292</span><br><span class="line">293</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &lt;&lt;<span class="string">&#x27;EOF&#x27;</span> &gt; deploy_reality.sh</span><br><span class="line"><span class="comment">#!/usr/bin/env bash</span></span><br><span class="line"><span class="built_in">set</span> -euo pipefail</span><br><span class="line"></span><br><span class="line"><span class="comment"># ==========================================================</span></span><br><span class="line"><span class="comment"># VLESS + XTLS-Vision + REALITY 一键部署脚本 (Shadowrocket 专用)</span></span><br><span class="line"><span class="comment"># 支持环境变量覆盖默认参数，例如：</span></span><br><span class="line"><span class="comment">#   PORT=443 SNI=www.apple.com REMARK=US-Reality bash deploy_reality.sh</span></span><br><span class="line"><span class="comment"># ==========================================================</span></span><br><span class="line"></span><br><span class="line">PORT=<span class="string">&quot;<span class="variable">$&#123;PORT:-443&#125;</span>&quot;</span></span><br><span class="line">SNI=<span class="string">&quot;<span class="variable">$&#123;SNI:-www.microsoft.com&#125;</span>&quot;</span>     <span class="comment"># 需支持 TLS 1.3 + H2，可选 www.apple.com / itunes.apple.com</span></span><br><span class="line">REMARK=<span class="string">&quot;<span class="variable">$&#123;REMARK:-US-Reality&#125;</span>&quot;</span>      <span class="comment"># 客户端节点备注（建议英文/数字）</span></span><br><span class="line">SERVER_IP=<span class="string">&quot;<span class="variable">$&#123;SERVER_IP:-&#125;</span>&quot;</span>          <span class="comment"># 留空自动探测公网 IPv4</span></span><br><span class="line">CONFIG_PATH=<span class="string">&quot;/usr/local/etc/xray/config.json&quot;</span></span><br><span class="line">INFO_FILE=<span class="string">&quot;/root/reality_node_info.txt&quot;</span></span><br><span class="line"></span><br><span class="line">RED=<span class="string">&#x27;\033[0;31m&#x27;</span></span><br><span class="line">GREEN=<span class="string">&#x27;\033[0;32m&#x27;</span></span><br><span class="line">YELLOW=<span class="string">&#x27;\033[1;33m&#x27;</span></span><br><span class="line">CYAN=<span class="string">&#x27;\033[0;36m&#x27;</span></span><br><span class="line">NC=<span class="string">&#x27;\033[0m&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">log_info</span></span>() &#123; <span class="built_in">echo</span> -e <span class="string">&quot;<span class="variable">$&#123;GREEN&#125;</span>[INFO]<span class="variable">$&#123;NC&#125;</span> $*&quot;</span>; &#125;</span><br><span class="line"><span class="function"><span class="title">log_warn</span></span>() &#123; <span class="built_in">echo</span> -e <span class="string">&quot;<span class="variable">$&#123;YELLOW&#125;</span>[WARN]<span class="variable">$&#123;NC&#125;</span> $*&quot;</span>; &#125;</span><br><span class="line"><span class="function"><span class="title">log_err</span></span>()  &#123; <span class="built_in">echo</span> -e <span class="string">&quot;<span class="variable">$&#123;RED&#125;</span>[ERROR]<span class="variable">$&#123;NC&#125;</span> $*&quot;</span> &gt;&amp;2; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [[ <span class="string">&quot;<span class="subst">$(id -u)</span>&quot;</span> -ne 0 ]]; <span class="keyword">then</span></span><br><span class="line">  log_err <span class="string">&quot;请使用 root 权限运行本脚本（如: sudo bash <span class="variable">$0</span>）&quot;</span></span><br><span class="line">  <span class="built_in">exit</span> 1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">install_deps</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;安装基础依赖...&quot;</span></span><br><span class="line">  <span class="keyword">if</span> <span class="built_in">command</span> -v apt-get &gt;/dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">export</span> DEBIAN_FRONTEND=noninteractive</span><br><span class="line">    apt-get update -qq</span><br><span class="line">    apt-get install -y -qq curl openssl ca-certificates qrencode iproute2 &gt;/dev/null</span><br><span class="line">  <span class="keyword">elif</span> <span class="built_in">command</span> -v dnf &gt;/dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">    dnf install -y -q curl openssl ca-certificates qrencode iproute &gt;/dev/null || \</span><br><span class="line">    dnf install -y -q curl openssl ca-certificates iproute &gt;/dev/null</span><br><span class="line">  <span class="keyword">elif</span> <span class="built_in">command</span> -v yum &gt;/dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">    yum install -y -q curl openssl ca-certificates epel-release iproute &gt;/dev/null || <span class="literal">true</span></span><br><span class="line">    yum install -y -q qrencode &gt;/dev/null || <span class="literal">true</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">check_port</span></span>() &#123;</span><br><span class="line">  <span class="keyword">if</span> ss -tuln | grep -qE <span class="string">&quot;[:.]<span class="variable">$&#123;PORT&#125;</span>[[:space:]]&quot;</span>; <span class="keyword">then</span></span><br><span class="line">    <span class="keyword">if</span> ! systemctl is-active --quiet xray 2&gt;/dev/null; <span class="keyword">then</span></span><br><span class="line">      log_err <span class="string">&quot;端口 <span class="variable">$&#123;PORT&#125;</span> 已被其他进程占用！请释放端口或通过 PORT=8443 更换端口。&quot;</span></span><br><span class="line">      ss -tulnp | grep -E <span class="string">&quot;[:.]<span class="variable">$&#123;PORT&#125;</span>[[:space:]]&quot;</span> || <span class="literal">true</span></span><br><span class="line">      <span class="built_in">exit</span> 1</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">      log_warn <span class="string">&quot;检测到已有运行中的 Xray 服务，本次将覆盖更新配置。&quot;</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">enable_bbr</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;配置 TCP BBR 拥塞控制...&quot;</span></span><br><span class="line">  <span class="keyword">if</span> grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2&gt;/dev/null || modprobe tcp_bbr 2&gt;/dev/null; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">cat</span> &lt;&lt;<span class="string">SYSCTL &gt; /etc/sysctl.d/99-xray-bbr.conf</span></span><br><span class="line"><span class="string">net.core.default_qdisc = fq</span></span><br><span class="line"><span class="string">net.ipv4.tcp_congestion_control = bbr</span></span><br><span class="line"><span class="string">net.ipv4.tcp_fastopen = 3</span></span><br><span class="line"><span class="string">SYSCTL</span></span><br><span class="line">    sysctl --system &gt;/dev/null 2&gt;&amp;1 || <span class="literal">true</span></span><br><span class="line">    log_info <span class="string">&quot;当前拥塞控制算法: <span class="subst">$(sysctl -n net.ipv4.tcp_congestion_control 2&gt;/dev/null || echo unknown)</span>&quot;</span></span><br><span class="line">  <span class="keyword">else</span></span><br><span class="line">    log_warn <span class="string">&quot;当前内核不支持 BBR，已跳过。&quot;</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">check_sni</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;校验伪装目标 <span class="variable">$&#123;SNI&#125;</span>:443 是否支持 TLS 1.3...&quot;</span></span><br><span class="line">  <span class="keyword">if</span> <span class="built_in">echo</span> | openssl s_client -connect <span class="string">&quot;<span class="variable">$&#123;SNI&#125;</span>:443&quot;</span> -servername <span class="string">&quot;<span class="variable">$&#123;SNI&#125;</span>&quot;</span> -tls1_3 2&gt;/dev/null | grep -q <span class="string">&quot;TLSv1.3&quot;</span>; <span class="keyword">then</span></span><br><span class="line">    log_info <span class="string">&quot;伪装目标 <span class="variable">$&#123;SNI&#125;</span> 验证通过（支持 TLS 1.3）。&quot;</span></span><br><span class="line">  <span class="keyword">else</span></span><br><span class="line">    log_warn <span class="string">&quot;无法确认 <span class="variable">$&#123;SNI&#125;</span> 支持 TLS 1.3，建议更换为 www.apple.com 或 www.microsoft.com。&quot;</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">install_xray</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;通过官方脚本安装/更新 Xray-core...&quot;</span></span><br><span class="line">  bash -c <span class="string">&quot;<span class="subst">$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)</span>&quot;</span> @ install</span><br><span class="line">  <span class="keyword">if</span> [[ ! -x /usr/local/bin/xray ]]; <span class="keyword">then</span></span><br><span class="line">    log_err <span class="string">&quot;Xray 安装失败，请检查网络。&quot;</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">generate_config</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;生成 UUID、x25519 密钥对与 ShortId...&quot;</span></span><br><span class="line">  UUID=<span class="string">&quot;<span class="subst">$(/usr/local/bin/xray uuid)</span>&quot;</span></span><br><span class="line">  SHORT_ID=<span class="string">&quot;<span class="subst">$(openssl rand -hex 8)</span>&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># 兼容 Xray 旧版 (Private key / Public key) 与新版 (PrivateKey / Password)</span></span><br><span class="line">  KEY_OUTPUT=<span class="string">&quot;<span class="subst">$(/usr/local/bin/xray x25519)</span>&quot;</span></span><br><span class="line">  PRIVATE_KEY=<span class="string">&quot;<span class="subst">$(echo <span class="string">&quot;<span class="variable">$KEY_OUTPUT</span>&quot;</span> | awk -F&#x27;:&#x27; &#x27;/Private/ &#123;gsub(/^[ \t]+|[ \t\r\n]+$/, <span class="string">&quot;&quot;</span>, $2)</span>; print <span class="variable">$2</span>; exit&#125;&#x27;)&quot;</span></span><br><span class="line">  PUBLIC_KEY=<span class="string">&quot;<span class="subst">$(echo <span class="string">&quot;<span class="variable">$KEY_OUTPUT</span>&quot;</span>  | awk -F&#x27;:&#x27; &#x27;/Public|Password/ &#123;gsub(/^[ \t]+|[ \t\r\n]+$/, <span class="string">&quot;&quot;</span>, $2)</span>; print <span class="variable">$2</span>; exit&#125;&#x27;)&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> [[ -z <span class="string">&quot;<span class="variable">$UUID</span>&quot;</span> || -z <span class="string">&quot;<span class="variable">$PRIVATE_KEY</span>&quot;</span> || -z <span class="string">&quot;<span class="variable">$PUBLIC_KEY</span>&quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">    log_err <span class="string">&quot;密钥生成失败，原始输出：<span class="variable">$KEY_OUTPUT</span>&quot;</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">  <span class="built_in">mkdir</span> -p <span class="string">&quot;<span class="subst">$(dirname <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>&quot;</span>)</span>&quot;</span></span><br><span class="line">  <span class="built_in">cat</span> &lt;&lt;<span class="string">JSON &gt; &quot;$CONFIG_PATH&quot;</span></span><br><span class="line"><span class="string">&#123;</span></span><br><span class="line"><span class="string">  &quot;log&quot;: &#123;</span></span><br><span class="line"><span class="string">    &quot;loglevel&quot;: &quot;warning&quot;</span></span><br><span class="line"><span class="string">  &#125;,</span></span><br><span class="line"><span class="string">  &quot;inbounds&quot;: [</span></span><br><span class="line"><span class="string">    &#123;</span></span><br><span class="line"><span class="string">      &quot;tag&quot;: &quot;vless-reality&quot;,</span></span><br><span class="line"><span class="string">      &quot;listen&quot;: &quot;0.0.0.0&quot;,</span></span><br><span class="line"><span class="string">      &quot;port&quot;: $&#123;PORT&#125;,</span></span><br><span class="line"><span class="string">      &quot;protocol&quot;: &quot;vless&quot;,</span></span><br><span class="line"><span class="string">      &quot;settings&quot;: &#123;</span></span><br><span class="line"><span class="string">        &quot;clients&quot;: [</span></span><br><span class="line"><span class="string">          &#123;</span></span><br><span class="line"><span class="string">            &quot;id&quot;: &quot;$&#123;UUID&#125;&quot;,</span></span><br><span class="line"><span class="string">            &quot;flow&quot;: &quot;xtls-rprx-vision&quot;</span></span><br><span class="line"><span class="string">          &#125;</span></span><br><span class="line"><span class="string">        ],</span></span><br><span class="line"><span class="string">        &quot;decryption&quot;: &quot;none&quot;</span></span><br><span class="line"><span class="string">      &#125;,</span></span><br><span class="line"><span class="string">      &quot;streamSettings&quot;: &#123;</span></span><br><span class="line"><span class="string">        &quot;network&quot;: &quot;tcp&quot;,</span></span><br><span class="line"><span class="string">        &quot;security&quot;: &quot;reality&quot;,</span></span><br><span class="line"><span class="string">        &quot;realitySettings&quot;: &#123;</span></span><br><span class="line"><span class="string">          &quot;show&quot;: false,</span></span><br><span class="line"><span class="string">          &quot;dest&quot;: &quot;$&#123;SNI&#125;:443&quot;,</span></span><br><span class="line"><span class="string">          &quot;xver&quot;: 0,</span></span><br><span class="line"><span class="string">          &quot;serverNames&quot;: [</span></span><br><span class="line"><span class="string">            &quot;$&#123;SNI&#125;&quot;</span></span><br><span class="line"><span class="string">          ],</span></span><br><span class="line"><span class="string">          &quot;privateKey&quot;: &quot;$&#123;PRIVATE_KEY&#125;&quot;,</span></span><br><span class="line"><span class="string">          &quot;shortIds&quot;: [</span></span><br><span class="line"><span class="string">            &quot;$&#123;SHORT_ID&#125;&quot;</span></span><br><span class="line"><span class="string">          ]</span></span><br><span class="line"><span class="string">        &#125;</span></span><br><span class="line"><span class="string">      &#125;,</span></span><br><span class="line"><span class="string">      &quot;sniffing&quot;: &#123;</span></span><br><span class="line"><span class="string">        &quot;enabled&quot;: true,</span></span><br><span class="line"><span class="string">        &quot;destOverride&quot;: [&quot;http&quot;, &quot;tls&quot;, &quot;quic&quot;],</span></span><br><span class="line"><span class="string">        &quot;routeOnly&quot;: true</span></span><br><span class="line"><span class="string">      &#125;</span></span><br><span class="line"><span class="string">    &#125;</span></span><br><span class="line"><span class="string">  ],</span></span><br><span class="line"><span class="string">  &quot;outbounds&quot;: [</span></span><br><span class="line"><span class="string">    &#123;</span></span><br><span class="line"><span class="string">      &quot;protocol&quot;: &quot;freedom&quot;,</span></span><br><span class="line"><span class="string">      &quot;tag&quot;: &quot;direct&quot;</span></span><br><span class="line"><span class="string">    &#125;,</span></span><br><span class="line"><span class="string">    &#123;</span></span><br><span class="line"><span class="string">      &quot;protocol&quot;: &quot;blackhole&quot;,</span></span><br><span class="line"><span class="string">      &quot;tag&quot;: &quot;block&quot;</span></span><br><span class="line"><span class="string">    &#125;</span></span><br><span class="line"><span class="string">  ],</span></span><br><span class="line"><span class="string">  &quot;routing&quot;: &#123;</span></span><br><span class="line"><span class="string">    &quot;domainStrategy&quot;: &quot;AsIs&quot;,</span></span><br><span class="line"><span class="string">    &quot;rules&quot;: [</span></span><br><span class="line"><span class="string">      &#123;</span></span><br><span class="line"><span class="string">        &quot;type&quot;: &quot;field&quot;,</span></span><br><span class="line"><span class="string">        &quot;protocol&quot;: [&quot;bittorrent&quot;],</span></span><br><span class="line"><span class="string">        &quot;outboundTag&quot;: &quot;block&quot;</span></span><br><span class="line"><span class="string">      &#125;,</span></span><br><span class="line"><span class="string">      &#123;</span></span><br><span class="line"><span class="string">        &quot;type&quot;: &quot;field&quot;,</span></span><br><span class="line"><span class="string">        &quot;ip&quot;: [</span></span><br><span class="line"><span class="string">          &quot;127.0.0.0/8&quot;,</span></span><br><span class="line"><span class="string">          &quot;10.0.0.0/8&quot;,</span></span><br><span class="line"><span class="string">          &quot;172.16.0.0/12&quot;,</span></span><br><span class="line"><span class="string">          &quot;192.168.0.0/16&quot;,</span></span><br><span class="line"><span class="string">          &quot;169.254.0.0/16&quot;,</span></span><br><span class="line"><span class="string">          &quot;::1/128&quot;,</span></span><br><span class="line"><span class="string">          &quot;fc00::/7&quot;,</span></span><br><span class="line"><span class="string">          &quot;fe80::/10&quot;</span></span><br><span class="line"><span class="string">        ],</span></span><br><span class="line"><span class="string">        &quot;outboundTag&quot;: &quot;block&quot;</span></span><br><span class="line"><span class="string">      &#125;</span></span><br><span class="line"><span class="string">    ]</span></span><br><span class="line"><span class="string">  &#125;</span></span><br><span class="line"><span class="string">&#125;</span></span><br><span class="line"><span class="string">JSON</span></span><br><span class="line"></span><br><span class="line">  log_info <span class="string">&quot;校验 Xray 配置合法性...&quot;</span></span><br><span class="line">  /usr/local/bin/xray run -<span class="built_in">test</span> -config <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>&quot;</span> &gt;/dev/null</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">open_firewall</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;检查并放行防火墙 TCP/<span class="variable">$&#123;PORT&#125;</span>...&quot;</span></span><br><span class="line">  <span class="keyword">if</span> <span class="built_in">command</span> -v ufw &gt;/dev/null 2&gt;&amp;1 &amp;&amp; ufw status 2&gt;/dev/null | grep -qi <span class="string">&quot;active&quot;</span>; <span class="keyword">then</span></span><br><span class="line">    ufw allow <span class="string">&quot;<span class="variable">$&#123;PORT&#125;</span>/tcp&quot;</span> &gt;/dev/null</span><br><span class="line">  <span class="keyword">elif</span> <span class="built_in">command</span> -v firewall-cmd &gt;/dev/null 2&gt;&amp;1 &amp;&amp; systemctl is-active --quiet firewalld; <span class="keyword">then</span></span><br><span class="line">    firewall-cmd --permanent --add-port=<span class="string">&quot;<span class="variable">$&#123;PORT&#125;</span>/tcp&quot;</span> &gt;/dev/null</span><br><span class="line">    firewall-cmd --reload &gt;/dev/null</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">start_service</span></span>() &#123;</span><br><span class="line">  log_info <span class="string">&quot;启动并设置 Xray 开机自启...&quot;</span></span><br><span class="line">  systemctl daemon-reload</span><br><span class="line">  systemctl <span class="built_in">enable</span> xray &gt;/dev/null 2&gt;&amp;1</span><br><span class="line">  systemctl restart xray</span><br><span class="line">  <span class="built_in">sleep</span> 1</span><br><span class="line">  <span class="keyword">if</span> ! systemctl is-active --quiet xray; <span class="keyword">then</span></span><br><span class="line">    log_err <span class="string">&quot;Xray 启动失败，请查看日志: journalctl -u xray -n 50 --no-pager&quot;</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">detect_ip</span></span>() &#123;</span><br><span class="line">  <span class="keyword">if</span> [[ -z <span class="string">&quot;<span class="variable">$SERVER_IP</span>&quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">    SERVER_IP=<span class="string">&quot;<span class="subst">$(curl -4 -fsSL --max-time 5 https://api.ipify.org \</span></span></span><br><span class="line"><span class="subst"><span class="string">      || curl -4 -fsSL --max-time 5 https://ifconfig.me \</span></span></span><br><span class="line"><span class="subst"><span class="string">      || curl -4 -fsSL --max-time 5 https://ip.sb \</span></span></span><br><span class="line"><span class="subst"><span class="string">      || true)</span>&quot;</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">  <span class="keyword">if</span> [[ -z <span class="string">&quot;<span class="variable">$SERVER_IP</span>&quot;</span> ]]; <span class="keyword">then</span></span><br><span class="line">    log_err <span class="string">&quot;自动探测公网 IP 失败，请手动指定: SERVER_IP=&lt;你的IP&gt; bash <span class="variable">$0</span>&quot;</span></span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">urlencode</span></span>() &#123;</span><br><span class="line">  <span class="built_in">local</span> s=<span class="string">&quot;<span class="variable">$1</span>&quot;</span> out=<span class="string">&quot;&quot;</span> i c</span><br><span class="line">  <span class="keyword">for</span> ((i = <span class="number">0</span>; i &lt; <span class="variable">$&#123;#s&#125;</span>; i++)); <span class="keyword">do</span></span><br><span class="line">    c=<span class="string">&quot;<span class="variable">$&#123;s:i:1&#125;</span>&quot;</span></span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;<span class="variable">$c</span>&quot;</span> <span class="keyword">in</span></span><br><span class="line">      [a-zA-Z0-9.~_-]) out+=<span class="string">&quot;<span class="variable">$c</span>&quot;</span> ;;</span><br><span class="line">      *) <span class="built_in">printf</span> -v c <span class="string">&#x27;%%%02X&#x27;</span> <span class="string">&quot;&#x27;<span class="variable">$c</span>&quot;</span>; out+=<span class="string">&quot;<span class="variable">$c</span>&quot;</span> ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line">  <span class="keyword">done</span></span><br><span class="line">  <span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$out</span>&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">print_result</span></span>() &#123;</span><br><span class="line">  <span class="built_in">local</span> host_part=<span class="string">&quot;<span class="variable">$SERVER_IP</span>&quot;</span></span><br><span class="line">  [[ <span class="string">&quot;<span class="variable">$SERVER_IP</span>&quot;</span> == *:* ]] &amp;&amp; host_part=<span class="string">&quot;[<span class="variable">$&#123;SERVER_IP&#125;</span>]&quot;</span></span><br><span class="line">  <span class="built_in">local</span> encoded_remark</span><br><span class="line">  encoded_remark=<span class="string">&quot;<span class="subst">$(urlencode <span class="string">&quot;<span class="variable">$REMARK</span>&quot;</span>)</span>&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="built_in">local</span> share_url=<span class="string">&quot;vless://<span class="variable">$&#123;UUID&#125;</span>@<span class="variable">$&#123;host_part&#125;</span>:<span class="variable">$&#123;PORT&#125;</span>?encryption=none&amp;flow=xtls-rprx-vision&amp;security=reality&amp;sni=<span class="variable">$&#123;SNI&#125;</span>&amp;fp=chrome&amp;pbk=<span class="variable">$&#123;PUBLIC_KEY&#125;</span>&amp;sid=<span class="variable">$&#123;SHORT_ID&#125;</span>&amp;type=tcp&amp;headerType=none#<span class="variable">$&#123;encoded_remark&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="built_in">cat</span> &lt;&lt;<span class="string">SUMMARY | tee &quot;$INFO_FILE&quot;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">====================================================================</span></span><br><span class="line"><span class="string">  部署成功！Shadowrocket 导入信息（已保存至 $&#123;INFO_FILE&#125;）</span></span><br><span class="line"><span class="string">====================================================================</span></span><br><span class="line"><span class="string">  服务器地址 : $&#123;SERVER_IP&#125;</span></span><br><span class="line"><span class="string">  端口       : $&#123;PORT&#125;</span></span><br><span class="line"><span class="string">  UUID       : $&#123;UUID&#125;</span></span><br><span class="line"><span class="string">  流控 Flow  : xtls-rprx-vision</span></span><br><span class="line"><span class="string">  伪装 SNI   : $&#123;SNI&#125;</span></span><br><span class="line"><span class="string">  Public Key : $&#123;PUBLIC_KEY&#125;</span></span><br><span class="line"><span class="string">  Short ID   : $&#123;SHORT_ID&#125;</span></span><br><span class="line"><span class="string">  指纹 FP    : chrome</span></span><br><span class="line"><span class="string">--------------------------------------------------------------------</span></span><br><span class="line"><span class="string">  Shadowrocket 专用 URL（直接复制导入）：</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">  $&#123;share_url&#125;</span></span><br><span class="line"><span class="string">====================================================================</span></span><br><span class="line"><span class="string">SUMMARY</span></span><br><span class="line">  <span class="built_in">chmod</span> 600 <span class="string">&quot;<span class="variable">$INFO_FILE</span>&quot;</span></span><br><span class="line"></span><br><span class="line">  <span class="keyword">if</span> <span class="built_in">command</span> -v qrencode &gt;/dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">echo</span> -e <span class="string">&quot;\n<span class="variable">$&#123;CYAN&#125;</span>[Shadowrocket 扫码导入]<span class="variable">$&#123;NC&#125;</span>&quot;</span></span><br><span class="line">    qrencode -t ANSIUTF8 -m 2 <span class="string">&quot;<span class="variable">$share_url</span>&quot;</span></span><br><span class="line">  <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">  <span class="built_in">echo</span> -e <span class="string">&quot;\n<span class="variable">$&#123;YELLOW&#125;</span>[提醒]<span class="variable">$&#123;NC&#125;</span> 若使用 GCP / AWS / Oracle 等云厂商，请务必在云控制台防火墙放行 TCP <span class="variable">$&#123;PORT&#125;</span>！&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">main</span></span>() &#123;</span><br><span class="line">  install_deps</span><br><span class="line">  check_port</span><br><span class="line">  enable_bbr</span><br><span class="line">  check_sni</span><br><span class="line">  install_xray</span><br><span class="line">  generate_config</span><br><span class="line">  open_firewall</span><br><span class="line">  start_service</span><br><span class="line">  detect_ip</span><br><span class="line">  print_result</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">main <span class="string">&quot;<span class="variable">$@</span>&quot;</span></span><br><span class="line">EOF</span><br><span class="line"><span class="built_in">chmod</span> +x deploy_reality.sh</span><br><span class="line"><span class="built_in">sudo</span> bash deploy_reality.sh</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>⚠️ <strong>切记不要在 GCP Cloud Shell 里执行此脚本</strong>！一定要先 SSH 登录到目标 Linux 虚拟机（确认提示符是业务主机名而非 <code>cloudshell</code>）后再执行。</p>
+</blockquote>
+<hr>
+<h2 id="三、Shadowrocket-导入、二维码复现与参数核对"><a href="#三、Shadowrocket-导入、二维码复现与参数核对" class="headerlink" title="三、Shadowrocket 导入、二维码复现与参数核对"></a>三、Shadowrocket 导入、二维码复现与参数核对</h2><h3 id="1-随时复现-URL-与终端二维码（不改变密钥）"><a href="#1-随时复现-URL-与终端二维码（不改变密钥）" class="headerlink" title="1. 随时复现 URL 与终端二维码（不改变密钥）"></a>1. 随时复现 URL 与终端二维码（不改变密钥）</h3><p>无需重跑安装脚本，直接从落盘文件提取并重新打印二维码：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">URL=$(<span class="built_in">sudo</span> grep -oE <span class="string">&#x27;vless://[^[:space:]]+&#x27;</span> /root/reality_node_info.txt | <span class="built_in">head</span> -n 1) \</span><br><span class="line">  &amp;&amp; <span class="built_in">echo</span> -e <span class="string">&quot;\n<span class="variable">$URL</span>\n&quot;</span> \</span><br><span class="line">  &amp;&amp; qrencode -t ANSIUTF8 -m 2 <span class="string">&quot;<span class="variable">$URL</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>如果终端太窄导致二维码变形扫不出，可直接导出为 PNG 图片：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">URL=$(<span class="built_in">sudo</span> grep -oE <span class="string">&#x27;vless://[^[:space:]]+&#x27;</span> /root/reality_node_info.txt | <span class="built_in">head</span> -n 1) \</span><br><span class="line">  &amp;&amp; qrencode -s 8 -o ~/shadowrocket_qr.png <span class="string">&quot;<span class="variable">$URL</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-Shadowrocket-节点关键参数核对表"><a href="#2-Shadowrocket-节点关键参数核对表" class="headerlink" title="2. Shadowrocket 节点关键参数核对表"></a>2. Shadowrocket 节点关键参数核对表</h3><table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>正确值</th>
+<th>注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>类型</td>
+<td><code>VLESS</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>地址 &#x2F; 端口</td>
+<td><code>&lt;SERVER_IP&gt;</code> &#x2F; <code>443</code></td>
+<td>端口需与云防火墙一致</td>
+</tr>
+<tr>
+<td>传输方式</td>
+<td><code>none</code></td>
+<td>Shadowrocket 中 TCP 原始传输对应 <code>none</code></td>
+</tr>
+<tr>
+<td>TLS</td>
+<td><code>开启</code></td>
+<td>允许不安全保持<strong>关闭</strong></td>
+</tr>
+<tr>
+<td>SNI</td>
+<td><code>www.microsoft.com</code></td>
+<td>必须与服务端 <code>serverNames</code> 一致</td>
+</tr>
+<tr>
+<td>XTLS</td>
+<td><code>xtls-rprx-vision</code></td>
+<td>服务端与客户端必须严格匹配</td>
+</tr>
+<tr>
+<td>公钥 &#x2F; 短 ID</td>
+<td>与 <code>/root/reality_node_info.txt</code> 一致</td>
+<td>公钥为 <strong>43 位</strong>，严禁混入空格&#x2F;换行</td>
+</tr>
+<tr>
+<td>uTLS 指纹</td>
+<td><code>chrome</code>（或 <code>ios</code>）</td>
+<td>REALITY 必须配置客户端指纹</td>
+</tr>
+<tr>
+<td>多路复用（Mux）</td>
+<td><strong>关闭</strong></td>
+<td>XTLS-Vision 必须关闭多路复用</td>
+</tr>
+<tr>
+<td>UDP 转发</td>
+<td><code>开启</code> 或 <code>xudp</code></td>
+<td>Xray 服务端推荐 <code>xudp</code></td>
+</tr>
+</tbody></table>
+<h3 id="3-服务器公网-IP-变更后无损刷新链接"><a href="#3-服务器公网-IP-变更后无损刷新链接" class="headerlink" title="3. 服务器公网 IP 变更后无损刷新链接"></a>3. 服务器公网 IP 变更后无损刷新链接</h3><p>若服务器重启导致临时公网 IP 变化（但 Xray 密钥未变），只需替换保存文件中的旧 IP 并重新出码：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> sed -i <span class="string">&#x27;s/&lt;旧IP&gt;/&lt;新IP&gt;/g&#x27;</span> /root/reality_node_info.txt</span><br><span class="line">URL=$(<span class="built_in">sudo</span> grep -oE <span class="string">&#x27;vless://[^[:space:]]+&#x27;</span> /root/reality_node_info.txt | <span class="built_in">head</span> -n 1) \</span><br><span class="line">  &amp;&amp; <span class="built_in">echo</span> -e <span class="string">&quot;\n<span class="variable">$URL</span>\n&quot;</span> \</span><br><span class="line">  &amp;&amp; qrencode -t ANSIUTF8 -m 2 <span class="string">&quot;<span class="variable">$URL</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="四、高频疑难排障实战复盘"><a href="#四、高频疑难排障实战复盘" class="headerlink" title="四、高频疑难排障实战复盘"></a>四、高频疑难排障实战复盘</h2><h3 id="坑-1：Xray-状态-active-running-，但客户端测试节点超时"><a href="#坑-1：Xray-状态-active-running-，但客户端测试节点超时" class="headerlink" title="坑 1：Xray 状态 active (running)，但客户端测试节点超时"></a>坑 1：Xray 状态 <code>active (running)</code>，但客户端测试节点超时</h3><p>优先按「服务端本地 → 云防火墙 → 跨网连通性」三层排查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 确认端口监听正常</span></span><br><span class="line">ss -tulnp | grep -E <span class="string">&#x27;:443|xray&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 本机 REALITY 回落自检（应返回伪装站点的 HTTP/2 200）</span></span><br><span class="line">curl -Isk --max-time 5 --resolve www.microsoft.com:443:127.0.0.1 https://www.microsoft.com | <span class="built_in">head</span> -n 5</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 检查底层 iptables 是否存在隐藏拦截（如 Oracle Cloud 默认规则）</span></span><br><span class="line">iptables -L INPUT -n --line-numbers | <span class="built_in">head</span> -n 25</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>云控制台放行</strong>：GCP 需在实例编辑页勾选 <strong>允许 HTTPS 流量</strong>（或在 VPC 防火墙放行 TCP 443）；AWS &#x2F; Oracle 需配置安全组 &#x2F; VCN 安全列表。</li>
+<li><strong>端口探测避坑</strong>：用 <code>tcp.ping.pe</code> 检测连通性时，<strong>一定要测 <code>&lt;SERVER_IP&gt;:443</code></strong>，不要误测默认的 <code>:80</code>（未跑 Nginx&#x2F;Web 服务时 80 必然全红）。</li>
+<li><strong>测试方法差异</strong>：Shadowrocket「设置 → 延迟测试方法」建议设为 <strong>CONNECT</strong>；若设为 ICMP (Ping)，部分云厂商默认禁 Ping 会误报超时。</li>
+</ul>
+<hr>
+<h3 id="坑-2：同一节点-iPhone-可用，Mac-版-Shadowrocket-不可用（返回-503-Service-Unavailable）"><a href="#坑-2：同一节点-iPhone-可用，Mac-版-Shadowrocket-不可用（返回-503-Service-Unavailable）" class="headerlink" title="坑 2：同一节点 iPhone 可用，Mac 版 Shadowrocket 不可用（返回 503 Service Unavailable）"></a>坑 2：同一节点 iPhone 可用，Mac 版 Shadowrocket 不可用（返回 <code>503 Service Unavailable</code>）</h3><p>在 Mac 终端带 <code>-v</code> 测试代理出口，同时在服务端临时开启 <code>debug</code> 日志 + REALITY 详细握手日志：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 服务端临时开启调试日志</span></span><br><span class="line"><span class="built_in">sudo</span> sed -i <span class="string">&#x27;s/&quot;loglevel&quot;: &quot;warning&quot;/&quot;loglevel&quot;: &quot;debug&quot;/; s/&quot;show&quot;: false/&quot;show&quot;: true/&#x27;</span> /usr/local/etc/xray/config.json</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart xray</span><br><span class="line"><span class="built_in">sudo</span> journalctl -u xray -f</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Mac 客户端发起带详细输出的测试</span></span><br><span class="line">curl -v --max-time 6 -x http://127.0.0.1:1082 https://icanhazip.com</span><br></pre></td></tr></table></figure>
+
+<p>如果服务端日志出现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[Info] transport/internet/tcp: REALITY: processed invalid connection from &lt;CLIENT_IP&gt;: authentication failed or validation criteria not met</span><br></pre></td></tr></table></figure>
+
+<p>这说明<strong>网络完全畅通</strong>，流量已经到达 Xray，但在 <strong>REALITY 握手认证阶段（校验 UUID 之前）</strong> 就被拒绝了，核心原因几乎只有以下 3 种：</p>
+<ol>
+<li><strong>Mac 与服务器密钥不一致</strong>（最常见）：脚本重跑过导致密钥更新，或从终端复制 <code>vless://</code> 时折行截断&#x2F;夹杂空格。最稳妥的解法是<strong>删除 Mac 旧节点，直接从 iPhone 能用的节点分享链接&#x2F;二维码重新导入</strong>；</li>
+<li><strong>Mac 节点未配置 <code>uTLS</code> 指纹</strong>（如未选 <code>chrome</code>）；</li>
+<li><strong>客户端与服务器系统时间偏差超过 30 秒</strong>（开启系统自动同步网络时间即可）。</li>
+</ol>
+<blockquote>
+<p>排查完成后务必关闭调试日志，避免日志撑爆磁盘：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> sed -i <span class="string">&#x27;s/&quot;show&quot;: true/&quot;show&quot;: false/; s/&quot;loglevel&quot;: &quot;debug&quot;/&quot;loglevel&quot;: &quot;warning&quot;/&#x27;</span> /usr/local/etc/xray/config.json &amp;&amp; <span class="built_in">sudo</span> systemctl restart xray</span><br></pre></td></tr></table></figure></blockquote>
+<hr>
+<h3 id="坑-3：节点显示能通，但浏览器打不开-YouTube-极慢超时"><a href="#坑-3：节点显示能通，但浏览器打不开-YouTube-极慢超时" class="headerlink" title="坑 3：节点显示能通，但浏览器打不开 YouTube &#x2F; 极慢超时"></a>坑 3：节点显示能通，但浏览器打不开 YouTube &#x2F; 极慢超时</h3><p>通过下面两条命令能一秒看清真相（不要只用 <code>curl -s</code>，容易把错误吞掉）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 验证当前代理的真实出口 IP（确认是不是你自己的服务器 IP）</span></span><br><span class="line">curl -v --max-time 6 -x http://127.0.0.1:1082 https://icanhazip.com</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 绕过 Shadowrocket 虚拟网卡 (utun)，用物理网卡 en0 测直连服务器的真实延迟</span></span><br><span class="line">nc -b en0 -zv -w 4 &lt;SERVER_IP&gt; 443</span><br><span class="line">curl --interface en0 --noproxy <span class="string">&#x27;*&#x27;</span> -sS -o /dev/null --max-time 6 \</span><br><span class="line">  -w <span class="string">&quot;http=%&#123;http_code&#125; connect=%&#123;time_connect&#125;s tls=%&#123;time_appconnect&#125;s\n&quot;</span> \</span><br><span class="line">  --resolve www.microsoft.com:443:&lt;SERVER_IP&gt; https://www.microsoft.com</span><br></pre></td></tr></table></figure>
+
+<p>实战中最高频的两个根因：</p>
+<ol>
+<li><strong>出口根本没切到新节点</strong>：Mac 版 Shadowrocket（<code>MacPacketTunnel</code>）处于「配置（Config）」分流模式时，旧规则&#x2F;策略组会把 YouTube 导到其他低速节点；或者切换节点后未重连虚拟网卡。<ul>
+<li><strong>解法</strong>：先将全局路由临时切为 <strong>「代理（Proxy）」</strong>，选中新节点后 <strong>关闭顶部总开关等 2 秒再重开</strong>，再用 <code>curl</code> 确认出口 IP 已变为你的服务器 IP。</li>
+</ul>
+</li>
+<li><strong>浏览器 HTTP&#x2F;3 (QUIC &#x2F; UDP 443) 与纯 IPv4 环境干扰</strong>：YouTube 响应头带 <code>alt-svc: h3=&quot;:443&quot;</code>，浏览器会自动升级走 UDP 443。<ul>
+<li><strong>解法</strong>：在节点详情中开启 <strong>UDP 转发（推荐 <code>xudp</code>）</strong>；若当前本地 Wi-Fi 无 IPv6，在 Shadowrocket「设置 → 隧道」里关闭 IPv6；必要时可在 Chrome 的 <code>chrome://flags/#enable-quic</code> 中禁用 QUIC 强制走高速 HTTP&#x2F;2。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="五、日常运维速查"><a href="#五、日常运维速查" class="headerlink" title="五、日常运维速查"></a>五、日常运维速查</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看服务状态与实时日志</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl status xray</span><br><span class="line"><span class="built_in">sudo</span> journalctl -u xray -n 30 --no-pager</span><br><span class="line"></span><br><span class="line"><span class="comment"># 生成新 UUID（多人使用建议每人独立 UUID，便于单独吊销）</span></span><br><span class="line">/usr/local/bin/xray uuid</span><br><span class="line"></span><br><span class="line"><span class="comment"># 修改 /usr/local/etc/xray/config.json 后先校验再重启</span></span><br><span class="line"><span class="built_in">sudo</span> /usr/local/bin/xray run -<span class="built_in">test</span> -config /usr/local/etc/xray/config.json &amp;&amp; <span class="built_in">sudo</span> systemctl restart xray</span><br></pre></td></tr></table></figure>
+
+<p><strong>生产建议</strong>：</p>
+<ul>
+<li>尽量仅限个人或信任亲友自用，切勿公开分享节点链接；</li>
+<li>云服务器尽量将公网 IP 提升为<strong>静态外部 IP</strong>，避免重启后 IP 变动导致全部客户端失联。</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="大放厥词成 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="大放厥词成 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux/" rel="tag"># Linux</a>
+              <a href="/tags/Xray/" rel="tag"># Xray</a>
+              <a href="/tags/VLESS/" rel="tag"># VLESS</a>
+              <a href="/tags/REALITY/" rel="tag"># REALITY</a>
+              <a href="/tags/Shadowrocket/" rel="tag"># Shadowrocket</a>
+              <a href="/tags/BBR/" rel="tag"># BBR</a>
+              <a href="/tags/%E7%BD%91%E7%BB%9C%E8%BF%90%E7%BB%B4/" rel="tag"># 网络运维</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/%E8%B7%A8%E5%B9%B3%E5%8F%B0%E7%AB%AF%E5%8F%A3%E5%8D%A0%E7%94%A8%E6%8E%92%E6%9F%A5%E4%B8%8E%E4%B8%80%E9%94%AE%E6%9D%80%E6%AD%BB%E5%85%A8%E6%8C%87%E5%8D%97%EF%BC%9AmacOS%E3%80%81Linux%20%E4%B8%8E%20Windows%20%E5%AE%9E%E6%88%98/" rel="prev" title="跨平台端口占用排查与一键杀死全指南：macOS、Linux 与 Windows 实战">
+                  <i class="fa fa-angle-left"></i> 跨平台端口占用排查与一键杀死全指南：macOS、Linux 与 Windows 实战
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/23/Google%20Cloud%20Shell%20%E5%AE%9E%E6%88%98%E6%8C%87%E5%8D%97%EF%BC%9AGCP%20%E8%99%9A%E6%8B%9F%E6%9C%BA%E5%BA%94%E6%80%A5%E7%99%BB%E5%BD%95%E3%80%81%E9%98%B2%E7%81%AB%E5%A2%99%E9%85%8D%E7%BD%AE%E4%B8%8E%20SSH%20%E6%96%AD%E8%BF%9E%E6%8E%92%E9%9A%9C%E5%85%A8%E8%AE%B0%E5%BD%95/" rel="next" title="Google Cloud Shell 实战指南：GCP 虚拟机应急登录、防火墙配置与 SSH 断连排障全记录">
+                  Google Cloud Shell 实战指南：GCP 虚拟机应急登录、防火墙配置与 SSH 断连排障全记录 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">大放厥词成</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

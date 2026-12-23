@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="在生产系统日常维护中，开发工程师经常会遇到一些隐蔽性极高、但在关键时刻阻碍系统正常运转的问题。本文深度剖析三个典型场景：Quartz &#x2F; Spring Task 定时任务中 Service 依赖注入报空指针、Spring Boot 静态资源 404 无法加载 以及 JVM JDWP 生产远程在线调试配置。  一、 定时任务 Service 无法注入（空指针 NPE）根因与解决1. 故障复">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试">
+<meta property="og:url" content="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/index.html">
+<meta property="og:site_name" content="你好@世界">
+<meta property="og:description" content="在生产系统日常维护中，开发工程师经常会遇到一些隐蔽性极高、但在关键时刻阻碍系统正常运转的问题。本文深度剖析三个典型场景：Quartz &#x2F; Spring Task 定时任务中 Service 依赖注入报空指针、Spring Boot 静态资源 404 无法加载 以及 JVM JDWP 生产远程在线调试配置。  一、 定时任务 Service 无法注入（空指针 NPE）根因与解决1. 故障复">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://example.com/images/posts/springboot-timer-01.gif">
+<meta property="og:image" content="http://example.com/images/posts/springboot-timer-02.png">
+<meta property="og:image" content="http://example.com/images/posts/remote-debug-01.png">
+<meta property="article:published_time" content="2022-08-18T02:30:00.000Z">
+<meta property="article:modified_time" content="2026-10-21T07:17:31.296Z">
+<meta property="article:author" content="大放厥词成">
+<meta property="article:tag" content="Spring Boot">
+<meta property="article:tag" content="定时任务">
+<meta property="article:tag" content="生产排障">
+<meta property="article:tag" content="远程调试">
+<meta property="article:tag" content="静态资源">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/posts/springboot-timer-01.gif">
+
+
+<link rel="canonical" href="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/","path":"2022/08/18/Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试/","title":"Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试 | 你好@世界</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">你好@世界</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">后人会愤怒的，不是强权，而是接受强权的人！</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-resume"><a href="/resume/" rel="section"><i class="fa fa-id-card fa-fw"></i>简历</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81-%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1-Service-%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%EF%BC%88%E7%A9%BA%E6%8C%87%E9%92%88-NPE%EF%BC%89%E6%A0%B9%E5%9B%A0%E4%B8%8E%E8%A7%A3%E5%86%B3"><span class="nav-number">1.</span> <span class="nav-text">一、 定时任务 Service 无法注入（空指针 NPE）根因与解决</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E6%95%85%E9%9A%9C%E5%A4%8D%E7%8E%B0"><span class="nav-number">1.1.</span> <span class="nav-text">1. 故障复现</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E6%A0%B9%E5%9B%A0%E6%B7%B1%E5%BA%A6%E5%89%96%E6%9E%90"><span class="nav-number">1.2.</span> <span class="nav-text">2. 根因深度剖析</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-%E6%9E%B6%E6%9E%84%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88%EF%BC%88%E4%B8%A4%E7%A7%8D%E9%80%94%E5%BE%84%EF%BC%89"><span class="nav-number">1.3.</span> <span class="nav-text">3. 架构解决方案（两种途径）</span></a><ol class="nav-child"><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-A%EF%BC%9A%E6%89%A9%E5%B1%95-Quartz-%E7%9A%84-AdaptableJobFactory%EF%BC%88%E9%92%88%E5%AF%B9-Quartz-%E6%A1%86%E6%9E%B6%EF%BC%89"><span class="nav-number">1.3.1.</span> <span class="nav-text">方案 A：扩展 Quartz 的 AdaptableJobFactory（针对 Quartz 框架）</span></a></li><li class="nav-item nav-level-5"><a class="nav-link" href="#%E6%96%B9%E6%A1%88-B%EF%BC%9A%E4%BD%BF%E7%94%A8-Spring-%E5%AE%B9%E5%99%A8%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E5%85%B7%E7%B1%BB%E6%89%8B%E5%8A%A8%E8%8E%B7%E5%8F%96-Bean%EF%BC%88%E9%80%9A%E7%94%A8%E4%B8%87%E8%83%BD%E8%A7%A3%E6%B3%95%EF%BC%89"><span class="nav-number">1.3.2.</span> <span class="nav-text">方案 B：使用 Spring 容器上下文工具类手动获取 Bean（通用万能解法）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8C%E3%80%81-Spring-Boot-%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%EF%BC%88HTML-JS%EF%BC%89%E8%AE%BF%E9%97%AE-404-%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D"><span class="nav-number">2.</span> <span class="nav-text">二、 Spring Boot 静态资源（HTML&#x2F;JS）访问 404 故障定位</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-Spring-Boot-%E9%BB%98%E8%AE%A4%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%E6%9F%A5%E6%89%BE%E4%BC%98%E5%85%88%E7%BA%A7"><span class="nav-number">2.1.</span> <span class="nav-text">1. Spring Boot 默认静态资源查找优先级</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E9%9D%99%E6%80%81%E9%A1%B5%E9%9D%A2-404-%E5%85%B8%E5%9E%8B%E5%8E%9F%E5%9B%A0"><span class="nav-number">2.2.</span> <span class="nav-text">2. 静态页面 404 典型原因</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E3%80%81-JVM-JDWP-%E7%94%9F%E4%BA%A7%E8%BF%9C%E7%A8%8B%E6%96%AD%E7%82%B9%E8%B0%83%E8%AF%95%E6%8C%87%E5%8D%97"><span class="nav-number">3.</span> <span class="nav-text">三、 JVM JDWP 生产远程断点调试指南</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E8%BF%9C%E7%AB%AF%E6%9C%8D%E5%8A%A1%E5%99%A8-Jar-%E5%8C%85%E5%90%AF%E5%8A%A8%E5%91%BD%E4%BB%A4%EF%BC%88JDK-8-%E7%A4%BA%E4%BE%8B%EF%BC%89"><span class="nav-number">3.1.</span> <span class="nav-text">1. 远端服务器 Jar 包启动命令（JDK 8 示例）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-IntelliJ-IDEA-%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95%E9%85%8D%E7%BD%AE"><span class="nav-number">3.2.</span> <span class="nav-text">2. IntelliJ IDEA 远程调试配置</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">大放厥词成</p>
+  <div class="site-description" itemprop="description">人民必须当家做主！</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">53</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hhuangjjingccheng" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hhuangjjingccheng" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hhuangjjingccheng@gmail.com" title="E-Mail → mailto:hhuangjjingccheng@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="大放厥词成">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="你好@世界">
+      <meta itemprop="description" content="人民必须当家做主！">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试 | 你好@世界">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-08-18 10:30:00" itemprop="dateCreated datePublished" datetime="2022-08-18T10:30:00+08:00">2022-08-18</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-10-21 15:17:31" itemprop="dateModified" datetime="2026-10-21T15:17:31+08:00">2026-10-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Java/" itemprop="url" rel="index"><span itemprop="name">Java</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Java/%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C/" itemprop="url" rel="index"><span itemprop="name">生产排障</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>在生产系统日常维护中，开发工程师经常会遇到一些隐蔽性极高、但在关键时刻阻碍系统正常运转的问题。本文深度剖析三个典型场景：<strong>Quartz &#x2F; Spring Task 定时任务中 Service 依赖注入报空指针</strong>、<strong>Spring Boot 静态资源 404 无法加载</strong> 以及 <strong>JVM JDWP 生产远程在线调试配置</strong>。</p>
+<hr>
+<h3 id="一、-定时任务-Service-无法注入（空指针-NPE）根因与解决"><a href="#一、-定时任务-Service-无法注入（空指针-NPE）根因与解决" class="headerlink" title="一、 定时任务 Service 无法注入（空指针 NPE）根因与解决"></a>一、 定时任务 Service 无法注入（空指针 NPE）根因与解决</h3><h4 id="1-故障复现"><a href="#1-故障复现" class="headerlink" title="1. 故障复现"></a>1. 故障复现</h4><p>在开发带有定时轮询任务的批处理系统时，配置了定时任务类，但在执行过程中反复抛出 <code>NullPointerException</code>：</p>
+<p><img src="/images/posts/springboot-timer-01.gif" alt="定时任务报错现象"></p>
+<p>深入 Debug 发现：通过 <code>@Autowired</code> 注入的 <code>OrderService</code> 字段值为 <code>null</code>：</p>
+<p><img src="/images/posts/springboot-timer-02.png" alt="Service实例为空"></p>
+<h4 id="2-根因深度剖析"><a href="#2-根因深度剖析" class="headerlink" title="2. 根因深度剖析"></a>2. 根因深度剖析</h4><ol>
+<li><strong>Spring 容器托管缺失</strong>：如果该定时任务类是通过 <code>new MyTaskJob()</code> 手动实例化，或者由 Quartz 的默认 <code>JobFactory</code> 通过反射直接创建，它脱离了 Spring IoC 容器生命周期，Spring 无法为其执行依赖注入，其内部被 <code>@Autowired</code> 注解修饰的字段自然为 <code>null</code>。</li>
+<li><strong>异步线程上下文隔离</strong>：在某些场景下，任务执行线程未正确挂载上下文。</li>
+</ol>
+<h4 id="3-架构解决方案（两种途径）"><a href="#3-架构解决方案（两种途径）" class="headerlink" title="3. 架构解决方案（两种途径）"></a>3. 架构解决方案（两种途径）</h4><h5 id="方案-A：扩展-Quartz-的-AdaptableJobFactory（针对-Quartz-框架）"><a href="#方案-A：扩展-Quartz-的-AdaptableJobFactory（针对-Quartz-框架）" class="headerlink" title="方案 A：扩展 Quartz 的 AdaptableJobFactory（针对 Quartz 框架）"></a>方案 A：扩展 Quartz 的 AdaptableJobFactory（针对 Quartz 框架）</h5><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.scheduler.config;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> org.quartz.spi.TriggerFiredBundle;</span><br><span class="line"><span class="keyword">import</span> org.springframework.beans.factory.config.AutowireCapableBeanFactory;</span><br><span class="line"><span class="keyword">import</span> org.springframework.scheduling.quartz.AdaptableJobFactory;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">AutowiringSpringBeanJobFactory</span> <span class="keyword">extends</span> <span class="title class_">AdaptableJobFactory</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> AutowireCapableBeanFactory beanFactory;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">AutowiringSpringBeanJobFactory</span><span class="params">(AutowireCapableBeanFactory beanFactory)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.beanFactory = beanFactory;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">protected</span> Object <span class="title function_">createJobInstance</span><span class="params">(TriggerFiredBundle bundle)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="type">Object</span> <span class="variable">jobInstance</span> <span class="operator">=</span> <span class="built_in">super</span>.createJobInstance(bundle);</span><br><span class="line">        <span class="comment">// 关键步骤：由 Spring IoC 容器为 Quartz 动态创建的 Job 实例注入依赖属性</span></span><br><span class="line">        beanFactory.autowireBean(jobInstance);</span><br><span class="line">        <span class="keyword">return</span> jobInstance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h5 id="方案-B：使用-Spring-容器上下文工具类手动获取-Bean（通用万能解法）"><a href="#方案-B：使用-Spring-容器上下文工具类手动获取-Bean（通用万能解法）" class="headerlink" title="方案 B：使用 Spring 容器上下文工具类手动获取 Bean（通用万能解法）"></a>方案 B：使用 Spring 容器上下文工具类手动获取 Bean（通用万能解法）</h5><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SpringContextHolder</span> <span class="keyword">implements</span> <span class="title class_">ApplicationContextAware</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> ApplicationContext context;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setApplicationContext</span><span class="params">(ApplicationContext applicationContext)</span> &#123;</span><br><span class="line">        context = applicationContext;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> &lt;T&gt; T <span class="title function_">getBean</span><span class="params">(Class&lt;T&gt; clazz)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> context.getBean(clazz);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 在定时任务中使用：</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CleanOrderTaskJob</span> <span class="keyword">implements</span> <span class="title class_">Job</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">execute</span><span class="params">(JobExecutionContext context)</span> &#123;</span><br><span class="line">        <span class="type">OrderService</span> <span class="variable">orderService</span> <span class="operator">=</span> SpringContextHolder.getBean(OrderService.class);</span><br><span class="line">        orderService.cleanExpiredOrders();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="二、-Spring-Boot-静态资源（HTML-JS）访问-404-故障定位"><a href="#二、-Spring-Boot-静态资源（HTML-JS）访问-404-故障定位" class="headerlink" title="二、 Spring Boot 静态资源（HTML&#x2F;JS）访问 404 故障定位"></a>二、 Spring Boot 静态资源（HTML&#x2F;JS）访问 404 故障定位</h3><h4 id="1-Spring-Boot-默认静态资源查找优先级"><a href="#1-Spring-Boot-默认静态资源查找优先级" class="headerlink" title="1. Spring Boot 默认静态资源查找优先级"></a>1. Spring Boot 默认静态资源查找优先级</h4><p>Spring Boot 在处理未被 Controller 映射的请求（<code>/**</code>）时，默认按如下顺序在 Classpath 查找：</p>
+<ol>
+<li><code>classpath:/META-INF/resources/</code></li>
+<li><code>classpath:/resources/</code></li>
+<li><code>classpath:/static/</code></li>
+<li><code>classpath:/public/</code></li>
+</ol>
+<h4 id="2-静态页面-404-典型原因"><a href="#2-静态页面-404-典型原因" class="headerlink" title="2. 静态页面 404 典型原因"></a>2. 静态页面 404 典型原因</h4><ul>
+<li><strong>自定义 WebMvcConfigurationSupport 覆盖了默认自动配置</strong>：当继承了 <code>WebMvcConfigurationSupport</code> 且未重写 <code>addResourceHandlers</code> 方法时，Spring Boot 原生的静态资源映射策略将被<strong>全量覆盖</strong>。</li>
+<li><strong>解决方案</strong>：改为实现 <code>WebMvcConfigurer</code> 接口，并正确配置映射：</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">WebMvcConfig</span> <span class="keyword">implements</span> <span class="title class_">WebMvcConfigurer</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addResourceHandlers</span><span class="params">(ResourceHandlerRegistry registry)</span> &#123;</span><br><span class="line">        registry.addResourceHandler(<span class="string">&quot;/**&quot;</span>)</span><br><span class="line">                .addResourceLocations(<span class="string">&quot;classpath:/static/&quot;</span>, <span class="string">&quot;classpath:/resources/&quot;</span>, <span class="string">&quot;classpath:/public/&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="三、-JVM-JDWP-生产远程断点调试指南"><a href="#三、-JVM-JDWP-生产远程断点调试指南" class="headerlink" title="三、 JVM JDWP 生产远程断点调试指南"></a>三、 JVM JDWP 生产远程断点调试指南</h3><p>当遇到线上特定的数据边界缺陷、本地无法复现时，可以通过 JVM JDWP 协议进行远程连接排查。</p>
+<h4 id="1-远端服务器-Jar-包启动命令（JDK-8-示例）"><a href="#1-远端服务器-Jar-包启动命令（JDK-8-示例）" class="headerlink" title="1. 远端服务器 Jar 包启动命令（JDK 8 示例）"></a>1. 远端服务器 Jar 包启动命令（JDK 8 示例）</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">nohup</span> java -Xdebug -Xrunjdwp:transport=dt_socket,server=y,<span class="built_in">suspend</span>=n,address=5005   -jar my-service.jar &gt; /data/logs/service.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p><strong>参数释义</strong>：</p>
+<ul>
+<li><code>transport=dt_socket</code>：采用 Socket 方式通信；</li>
+<li><code>server=y</code>：作为服务端等待调试器连接；</li>
+<li><code>suspend=n</code>：启动时不挂起 JVM，直接正常提供业务服务；</li>
+<li><code>address=5005</code>：监听的调试端口。</li>
+</ul>
+</blockquote>
+<h4 id="2-IntelliJ-IDEA-远程调试配置"><a href="#2-IntelliJ-IDEA-远程调试配置" class="headerlink" title="2. IntelliJ IDEA 远程调试配置"></a>2. IntelliJ IDEA 远程调试配置</h4><p>在 IDEA 中点击 <code>Edit Configurations</code> -&gt; 添加 <code>Remote JVM Debug</code>，设置 Host 为服务器公网&#x2F;内网 IP，Port 为 <code>5005</code>：</p>
+<p><img src="/images/posts/remote-debug-01.png" alt="配置IDEA远程调试"></p>
+<blockquote>
+<p><strong>安全与性能警示</strong>：</p>
+<ol>
+<li>调试端口 <code>5005</code> 必须配置安全组仅允许运维开发机器的白名单 IP 访问；</li>
+<li>生产环境断点会导致目标线程暂停，命中核心交易线程可能引发超时雪崩，排查完毕后必须立即关闭调试配置。</li>
+</ol>
+</blockquote>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wechatpay.png" alt="大放厥词成 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="大放厥词成 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Spring-Boot/" rel="tag"># Spring Boot</a>
+              <a href="/tags/%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C/" rel="tag"># 生产排障</a>
+              <a href="/tags/%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1/" rel="tag"># 定时任务</a>
+              <a href="/tags/%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90/" rel="tag"># 静态资源</a>
+              <a href="/tags/%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/" rel="tag"># 远程调试</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/06/15/%E5%88%86%E5%B8%83%E5%BC%8F%E9%AB%98%E5%8F%AF%E7%94%A8%E6%B5%81%E9%87%8F%E9%98%B2%E6%8A%A4%EF%BC%9ASentinel%20%E6%8E%A7%E5%88%B6%E5%8F%B0%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E5%A4%9A%E7%BB%B4%E5%BA%A6%E9%99%90%E6%B5%81%E9%99%8D%E7%BA%A7%E5%AE%9E%E6%88%98/" rel="prev" title="分布式高可用流量防护：Sentinel 控制台集群部署与多维度限流降级实战">
+                  <i class="fa fa-angle-left"></i> 分布式高可用流量防护：Sentinel 控制台集群部署与多维度限流降级实战
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/10/12/Redis%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E7%B3%BB%E7%BB%9F%E5%AE%88%E6%8A%A4%E4%B8%8E%E6%8C%81%E4%B9%85%E5%8C%96%E8%BF%90%E7%BB%B4%E6%89%8B%E5%86%8C/" rel="next" title="Redis 生产级编译部署、系统守护与持久化运维手册">
+                  Redis 生产级编译部署、系统守护与持久化运维手册 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">大放厥词成</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
