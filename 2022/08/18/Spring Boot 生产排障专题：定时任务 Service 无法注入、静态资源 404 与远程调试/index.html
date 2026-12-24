@@ -18,18 +18,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在生产系统日常维护中，开发工程师经常会遇到一些隐蔽性极高、但在关键时刻阻碍系统正常运转的问题。本文深度剖析三个典型场景：Quartz &#x2F; Spring Task 定时任务中 Service 依赖注入报空指针、Spring Boot 静态资源 404 无法加载 以及 JVM JDWP 生产远程在线调试配置。  一、 定时任务 Service 无法注入（空指针 NPE）根因与解决1. 故障复">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试">
-<meta property="og:url" content="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/index.html">
+<meta property="og:url" content="https://hhuangjjingccheng.github.io/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在生产系统日常维护中，开发工程师经常会遇到一些隐蔽性极高、但在关键时刻阻碍系统正常运转的问题。本文深度剖析三个典型场景：Quartz &#x2F; Spring Task 定时任务中 Service 依赖注入报空指针、Spring Boot 静态资源 404 无法加载 以及 JVM JDWP 生产远程在线调试配置。  一、 定时任务 Service 无法注入（空指针 NPE）根因与解决1. 故障复">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="http://example.com/images/posts/springboot-timer-01.gif">
-<meta property="og:image" content="http://example.com/images/posts/springboot-timer-02.png">
-<meta property="og:image" content="http://example.com/images/posts/remote-debug-01.png">
+<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/springboot-timer-01.gif">
+<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/springboot-timer-02.png">
+<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/remote-debug-01.png">
 <meta property="article:published_time" content="2022-08-18T02:30:00.000Z">
 <meta property="article:modified_time" content="2026-10-21T07:17:31.296Z">
 <meta property="article:author" content="大放厥词成">
@@ -39,13 +39,13 @@
 <meta property="article:tag" content="远程调试">
 <meta property="article:tag" content="静态资源">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="http://example.com/images/posts/springboot-timer-01.gif">
+<meta name="twitter:image" content="https://hhuangjjingccheng.github.io/images/posts/springboot-timer-01.gif">
 
 
-<link rel="canonical" href="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
+<link rel="canonical" href="https://hhuangjjingccheng.github.io/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/","path":"2022/08/18/Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试/","title":"Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/","path":"2022/08/18/Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试/","title":"Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>Spring Boot 生产排障专题：定时任务 Service 无法注入、静态资源 404 与远程调试 | 你好@世界</title>
@@ -74,7 +74,7 @@
 
 
 
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app">
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -151,7 +151,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-count">36</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -162,7 +162,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-count">148</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -197,7 +197,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
+    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -249,6 +249,28 @@
         </span>
     </span>
 
+  
+  
+  <span class="post-meta-item">
+    
+    <span class="post-meta-item-icon">
+      <i class="far fa-comment"></i>
+    </span>
+    <span class="post-meta-item-text">评论数：</span>
+  
+    <a title="waline" href="/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/#waline" itemprop="discussionUrl">
+      <span class="post-comments-count waline-comment-count" data-path="/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/" itemprop="commentCount"></span>
+    </a>
+  </span>
+  
+  
+    <span class="post-meta-item" title="阅读次数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span class="waline-pageview-count" data-path="/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/"></span>
+    </span>
   
 </div>
 
@@ -364,6 +386,7 @@
 
 
 
+    <div class="comments" id="waline"></div>
 </div>
   </main>
 
@@ -399,6 +422,17 @@
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
+<script class="next-config" data-name="waline" type="application/json">{"lang":"zh-CN","enable":true,"serverURL":"https://waline-server-neon-theta.vercel.app","cssUrl":"https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.css","commentCount":true,"pageview":true,"libUrl":"https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.umd.js","dark":"auto","meta":["nick","mail","link"],"requiredMeta":["nick"],"login":"enable","pageSize":10,"wordLimit":0,"emoji":["https://cdn.jsdelivr.net/npm/@waline/emojis@1.2.0/weibo","https://cdn.jsdelivr.net/npm/@waline/emojis@1.2.0/bilibili"],"locale":{"placeholder":"欢迎留下你的想法或建议，无需登录，填写昵称即可评论 ~"},"el":"#waline","comment":true,"path":"/2022/08/18/Spring%20Boot%20%E7%94%9F%E4%BA%A7%E6%8E%92%E9%9A%9C%E4%B8%93%E9%A2%98%EF%BC%9A%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%20Service%20%E6%97%A0%E6%B3%95%E6%B3%A8%E5%85%A5%E3%80%81%E9%9D%99%E6%80%81%E8%B5%84%E6%BA%90%20404%20%E4%B8%8E%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95/"}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.css">
+<script>
+document.addEventListener('page:loaded', () => {
+  NexT.utils.loadComments(CONFIG.waline.el).then(() =>
+    NexT.utils.getScript(CONFIG.waline.libUrl, { condition: window.Waline })
+  ).then(() => 
+    Waline.init(Object.assign({}, CONFIG.waline,{ el: document.querySelector(CONFIG.waline.el) }))
+  );
+});
+</script>
 
 </body>
 </html>

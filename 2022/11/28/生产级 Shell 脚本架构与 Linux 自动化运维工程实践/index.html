@@ -18,16 +18,16 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"example.com","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在现代化软件工程生命周期中，无论是编写日常部署脚本、日志分析流水线，还是构建容器初始化入口（Entrypoint），高质量的 Shell 脚本都是高级架构师与 SRE 工程师必不可少的武器。本文基于真实生产微服务运维案例，讲解结构化脚本架构设计、I&#x2F;O 重定向原理以及 Awk 核心实战。  一、 生产级微服务启停运维脚本架构设计在大型业务系统中，切忌手动执行复杂的 nohup java">
 <meta property="og:type" content="article">
 <meta property="og:title" content="生产级 Shell 脚本架构与 Linux 自动化运维工程实践">
-<meta property="og:url" content="http://example.com/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/index.html">
+<meta property="og:url" content="https://hhuangjjingccheng.github.io/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在现代化软件工程生命周期中，无论是编写日常部署脚本、日志分析流水线，还是构建容器初始化入口（Entrypoint），高质量的 Shell 脚本都是高级架构师与 SRE 工程师必不可少的武器。本文基于真实生产微服务运维案例，讲解结构化脚本架构设计、I&#x2F;O 重定向原理以及 Awk 核心实战。  一、 生产级微服务启停运维脚本架构设计在大型业务系统中，切忌手动执行复杂的 nohup java">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="http://example.com/images/posts/awk-usage-01.png">
+<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/awk-usage-01.png">
 <meta property="article:published_time" content="2022-11-28T06:15:00.000Z">
 <meta property="article:modified_time" content="2026-10-21T07:17:31.297Z">
 <meta property="article:author" content="大放厥词成">
@@ -37,13 +37,13 @@
 <meta property="article:tag" content="脚本工程">
 <meta property="article:tag" content="自动化运维">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="http://example.com/images/posts/awk-usage-01.png">
+<meta name="twitter:image" content="https://hhuangjjingccheng.github.io/images/posts/awk-usage-01.png">
 
 
-<link rel="canonical" href="http://example.com/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">
+<link rel="canonical" href="https://hhuangjjingccheng.github.io/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"http://example.com/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/","path":"2022/11/28/生产级 Shell 脚本架构与 Linux 自动化运维工程实践/","title":"生产级 Shell 脚本架构与 Linux 自动化运维工程实践"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/","path":"2022/11/28/生产级 Shell 脚本架构与 Linux 自动化运维工程实践/","title":"生产级 Shell 脚本架构与 Linux 自动化运维工程实践"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>生产级 Shell 脚本架构与 Linux 自动化运维工程实践 | 你好@世界</title>
@@ -72,7 +72,7 @@
 
 
 
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app">
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -149,7 +149,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">35</span>
+          <span class="site-state-item-count">36</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -160,7 +160,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">145</span>
+        <span class="site-state-item-count">148</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -195,7 +195,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="http://example.com/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">
+    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -247,6 +247,28 @@
         </span>
     </span>
 
+  
+  
+  <span class="post-meta-item">
+    
+    <span class="post-meta-item-icon">
+      <i class="far fa-comment"></i>
+    </span>
+    <span class="post-meta-item-text">评论数：</span>
+  
+    <a title="waline" href="/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/#waline" itemprop="discussionUrl">
+      <span class="post-comments-count waline-comment-count" data-path="/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/" itemprop="commentCount"></span>
+    </a>
+  </span>
+  
+  
+    <span class="post-meta-item" title="阅读次数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span class="waline-pageview-count" data-path="/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/"></span>
+    </span>
   
 </div>
 
@@ -352,6 +374,7 @@
 
 
 
+    <div class="comments" id="waline"></div>
 </div>
   </main>
 
@@ -387,6 +410,17 @@
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
+<script class="next-config" data-name="waline" type="application/json">{"lang":"zh-CN","enable":true,"serverURL":"https://waline-server-neon-theta.vercel.app","cssUrl":"https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.css","commentCount":true,"pageview":true,"libUrl":"https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.umd.js","dark":"auto","meta":["nick","mail","link"],"requiredMeta":["nick"],"login":"enable","pageSize":10,"wordLimit":0,"emoji":["https://cdn.jsdelivr.net/npm/@waline/emojis@1.2.0/weibo","https://cdn.jsdelivr.net/npm/@waline/emojis@1.2.0/bilibili"],"locale":{"placeholder":"欢迎留下你的想法或建议，无需登录，填写昵称即可评论 ~"},"el":"#waline","comment":true,"path":"/2022/11/28/%E7%94%9F%E4%BA%A7%E7%BA%A7%20Shell%20%E8%84%9A%E6%9C%AC%E6%9E%B6%E6%9E%84%E4%B8%8E%20Linux%20%E8%87%AA%E5%8A%A8%E5%8C%96%E8%BF%90%E7%BB%B4%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/"}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@waline/client@v3/dist/waline.css">
+<script>
+document.addEventListener('page:loaded', () => {
+  NexT.utils.loadComments(CONFIG.waline.el).then(() =>
+    NexT.utils.getScript(CONFIG.waline.libUrl, { condition: window.Waline })
+  ).then(() => 
+    Waline.init(Object.assign({}, CONFIG.waline,{ el: document.querySelector(CONFIG.waline.el) }))
+  );
+});
+</script>
 
 </body>
 </html>
