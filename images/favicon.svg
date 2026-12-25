@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="82 82 348 348" fill="none">
+  <title>大放厥词成 (DFJCC) Adaptive Favicon</title>
+  <style>
+    .ink { fill: #181A1F; }
+    .accent { fill: #B88A44; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #FFFFFF; }
+      .accent { fill: #E5B567; }
+    }
+  </style>
+  <!-- Optical Full-Bleed DFJCC Mark (93% Canvas Fill, Auto Light/Dark Tab Adaptation) -->
+  <path class="ink" d="M94 112 H224 A144 144 0 0 1 224 400 V370 A114 114 0 0 0 224 142 H130 V400 H94 V112 Z"/>
+  <circle class="accent" cx="224" cy="256" r="27"/>
+  <path class="ink" d="M197 162 H224 A94 94 0 0 1 224 350 H197 V297 H224 V320 A64 64 0 0 0 224 192 H197 Z"/>
+  <path class="accent" d="M354 112 A194 194 0 0 1 354 400 L330.73 380.52 A164 164 0 0 0 330.73 131.48 Z"/>
+</svg>

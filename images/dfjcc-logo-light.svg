@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>大放厥词成 (DFJCC) Logo - Light</title>
+  <!-- Rounded Square Light Badge (256x256, rx=64/25%; Margins: L/R = 45px, T/B = 55px; 4 Outer Corners on Master Circle r=99.05) -->
+  <rect x="1.5" y="1.5" width="253" height="253" rx="62.5" fill="#FFFFFF" stroke="#181A1F" stroke-opacity="0.12" stroke-width="3"/>
+  <!-- Left Spine + Top Bridge + Outer Arc (Top-Left & Bot-Left on Master Circle r=99.05) -->
+  <path d="M45 55 H111.95 A73 73 0 0 1 111.95 201 V187 A59 59 0 0 0 111.95 69 H61 V201 H45 V55 Z" fill="#181A1F"/>
+  <!-- Center Origin Dot O(111.95, 128), r=12 -->
+  <circle cx="111.95" cy="128" r="12" fill="#B88A44"/>
+  <!-- Inner Arc + J-Hook (Left Edge on Dot Left Tangent x=99.95, Right Edge on Origin Axis x=111.95, Width=12=r0) -->
+  <path d="M99.95 81.05 H111.95 A46.95 46.95 0 0 1 111.95 174.95 H99.95 V149 H111.95 V160.95 A32.95 32.95 0 0 0 111.95 95.05 H99.95 Z" fill="#181A1F"/>
+  <!-- Outer Bronze-Gold Broadcast Wave (End Cuts Tangent to Center Dot r=12; Top/Bot y=55..201; Rightmost x=211) -->
+  <path d="M178.90 55 A99.05 99.05 0 0 1 178.90 201 L168.16 191.83 A85.05 85.05 0 0 0 168.16 64.17 Z" fill="#B88A44"/>
+</svg>

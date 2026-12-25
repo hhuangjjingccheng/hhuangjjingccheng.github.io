@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>大放厥词成 (DFJCC) Logo 512px Pythagorean Edition - Light</title>
+  <!-- Rounded Square Light Badge (512x512, rx=128/25%; L/R=94, T/B=112; 4 Corners on r=194: 130^2+144^2=194^2) -->
+  <rect x="3" y="3" width="506" height="506" rx="125" fill="#FFFFFF" stroke="#181A1F" stroke-opacity="0.12" stroke-width="6"/>
+  <!-- Left Spine + Top Bridge + Outer Arc (All Even Integers; Top-Left (94,112) & Bot-Left (94,400) on r=194) -->
+  <path d="M94 112 H224 A144 144 0 0 1 224 400 V372 A116 116 0 0 0 224 140 H126 V400 H94 V112 Z" fill="#181A1F"/>
+  <!-- Center Origin Dot O(224, 256), r=24 -->
+  <circle cx="224" cy="256" r="24" fill="#B88A44"/>
+  <!-- Inner Arc + J-Hook (Left Edge on Dot Left Tangent x=200, Right Edge on Origin Axis x=224, Width=24=r0) -->
+  <path d="M200 162 H224 A94 94 0 0 1 224 350 H200 V298 H224 V322 A66 66 0 0 0 224 190 H200 Z" fill="#181A1F"/>
+  <!-- Outer Bronze-Gold Broadcast Wave (End Cuts Tangent to Center Dot r=24; Outer Corners Exact (354,112)/(354,400); Rightmost x=418) -->
+  <path d="M354 112 A194 194 0 0 1 354 400 L332.62 381.53 A166 166 0 0 0 332.62 130.47 Z" fill="#B88A44"/>
+</svg>
