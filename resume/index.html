@@ -72,8 +72,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>

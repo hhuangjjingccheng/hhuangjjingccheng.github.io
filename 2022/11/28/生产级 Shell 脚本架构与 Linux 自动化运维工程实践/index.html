@@ -72,8 +72,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -279,7 +289,13 @@
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>在现代化软件工程生命周期中，无论是编写日常部署脚本、日志分析流水线，还是构建容器初始化入口（Entrypoint），高质量的 Shell 脚本都是高级架构师与 SRE 工程师必不可少的武器。本文基于真实生产微服务运维案例，讲解结构化脚本架构设计、I&#x2F;O 重定向原理以及 Awk 核心实战。</p>
+    <div class="post-body" itemprop="articleBody"><aside class="blog-ad-slot blog-ad-top blog-ad-mode-sponsor" data-ad-slot="post_top" aria-label="赞助"><button type="button" class="blog-ad-close" data-ad-close="post_top" aria-label="关闭此广告" title="关闭">
+        <span aria-hidden="true">&times;</span>
+      </button><a class="blog-ad-top-link" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%A0%87%E9%A2%98%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+        <span class="blog-ad-badge">赞助</span>
+        <span class="blog-ad-top-text">
+          <strong class="blog-ad-title">标题下方赞助位 · 虚位以待</strong><span class="blog-ad-sep" aria-hidden="true">·</span>
+            <span class="blog-ad-desc">适合云服务、开发者工具与技术产品推荐，收益用于维持博客持续更新</span></span><span class="blog-ad-cta">商务合作 &rarr;</span></a></aside><p>在现代化软件工程生命周期中，无论是编写日常部署脚本、日志分析流水线，还是构建容器初始化入口（Entrypoint），高质量的 Shell 脚本都是高级架构师与 SRE 工程师必不可少的武器。本文基于真实生产微服务运维案例，讲解结构化脚本架构设计、I&#x2F;O 重定向原理以及 Awk 核心实战。</p>
 <hr>
 <h3 id="一、-生产级微服务启停运维脚本架构设计"><a href="#一、-生产级微服务启停运维脚本架构设计" class="headerlink" title="一、 生产级微服务启停运维脚本架构设计"></a>一、 生产级微服务启停运维脚本架构设计</h3><p>在大型业务系统中，切忌手动执行复杂的 <code>nohup java -jar ...</code> 命令。一个符合生产级标准的启停脚本应当具备：<strong>环境自感知、JVM 内存边界规范、动态参数路由、优雅启停检测</strong>。</p>
 <h4 id="标准生产级脚本模板-service-sh"><a href="#标准生产级脚本模板-service-sh" class="headerlink" title="标准生产级脚本模板 (service.sh)"></a>标准生产级脚本模板 (<code>service.sh</code>)</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line"><span class="comment"># ==============================================================================</span></span><br><span class="line"><span class="comment"># 服务运维控制脚本 (Service Lifecycle Management)</span></span><br><span class="line"><span class="comment"># ==============================================================================</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 动态感知当前脚本所在真实物理绝对目录 (支持软链接)</span></span><br><span class="line">THIS_DIR=$(<span class="built_in">dirname</span> $(<span class="built_in">readlink</span> -f <span class="string">&quot;<span class="variable">$0</span>&quot;</span>))</span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;<span class="variable">$THIS_DIR</span>&quot;</span> || <span class="built_in">exit</span> 1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 应用程序基本配置</span></span><br><span class="line">APP_NAME=<span class="string">&quot;hwnft-admin-1.0.1.jar&quot;</span></span><br><span class="line">APP_PORT=8088</span><br><span class="line">JAR_XMS=<span class="string">&quot;512m&quot;</span></span><br><span class="line">JAR_XMX=<span class="string">&quot;1024m&quot;</span></span><br><span class="line">LOG_FILE=<span class="string">&quot;./logs/app.log&quot;</span></span><br><span class="line">PID_FILE=<span class="string">&quot;./app.pid&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">mkdir</span> -p ./logs</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 启动函数</span></span><br><span class="line"><span class="function"><span class="title">start</span></span>() &#123;</span><br><span class="line">    <span class="keyword">if</span> [ -f <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">        PID=$(<span class="built_in">cat</span> <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> ps -p <span class="string">&quot;<span class="variable">$PID</span>&quot;</span> &gt; /dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">            <span class="built_in">echo</span> <span class="string">&quot;[WARN] <span class="variable">$APP_NAME</span> 已经在运行中 (PID: <span class="variable">$PID</span>)&quot;</span></span><br><span class="line">            <span class="built_in">return</span> 0</span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[INFO] 正在启动 <span class="variable">$APP_NAME</span> ...&quot;</span></span><br><span class="line">    <span class="built_in">nohup</span> java -Xms<span class="variable">$&#123;JAR_XMS&#125;</span> -Xmx<span class="variable">$&#123;JAR_XMX&#125;</span> -Dserver.port=<span class="variable">$&#123;APP_PORT&#125;</span> \</span><br><span class="line">      -jar <span class="string">&quot;<span class="variable">$&#123;THIS_DIR&#125;</span>/<span class="variable">$&#123;APP_NAME&#125;</span>&quot;</span> &gt; <span class="string">&quot;<span class="variable">$LOG_FILE</span>&quot;</span> 2&gt;&amp;1 &amp;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> $! &gt; <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[SUCCESS] <span class="variable">$APP_NAME</span> 已启动 (PID: $!)，实时日志查看: tail -f <span class="variable">$LOG_FILE</span>&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 停止函数 (先优雅退出，超时强制杀死)</span></span><br><span class="line"><span class="function"><span class="title">stop</span></span>() &#123;</span><br><span class="line">    <span class="keyword">if</span> [ ! -f <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;[WARN] PID 文件不存在，尝试通过进程名查找...&quot;</span></span><br><span class="line">        PID=$(ps aux | grep <span class="string">&quot;<span class="variable">$APP_NAME</span>&quot;</span> | grep -v grep | awk <span class="string">&#x27;&#123;print $2&#125;&#x27;</span>)</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        PID=$(<span class="built_in">cat</span> <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span>)</span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> [ -z <span class="string">&quot;<span class="variable">$PID</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;[WARN] 未找到正在运行的 <span class="variable">$APP_NAME</span> 进程&quot;</span></span><br><span class="line">        <span class="built_in">rm</span> -f <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span></span><br><span class="line">        <span class="built_in">return</span> 0</span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[INFO] 正在优雅关闭 <span class="variable">$APP_NAME</span> (PID: <span class="variable">$PID</span>) ...&quot;</span></span><br><span class="line">    <span class="built_in">kill</span> <span class="string">&quot;<span class="variable">$PID</span>&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment"># 等待最多 15 秒</span></span><br><span class="line">    COUNT=0</span><br><span class="line">    <span class="keyword">while</span> ps -p <span class="string">&quot;<span class="variable">$PID</span>&quot;</span> &gt; /dev/null 2&gt;&amp;1; <span class="keyword">do</span></span><br><span class="line">        <span class="built_in">sleep</span> 1</span><br><span class="line">        COUNT=$((COUNT + <span class="number">1</span>))</span><br><span class="line">        <span class="keyword">if</span> [ <span class="string">&quot;<span class="variable">$COUNT</span>&quot;</span> -ge 15 ]; <span class="keyword">then</span></span><br><span class="line">            <span class="built_in">echo</span> <span class="string">&quot;[WARN] 优雅退出超时，执行强制终止 kill -9 <span class="variable">$PID</span>&quot;</span></span><br><span class="line">            <span class="built_in">kill</span> -9 <span class="string">&quot;<span class="variable">$PID</span>&quot;</span></span><br><span class="line">            <span class="built_in">break</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">done</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">rm</span> -f <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[SUCCESS] <span class="variable">$APP_NAME</span> 已停止&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 状态函数</span></span><br><span class="line"><span class="function"><span class="title">status</span></span>() &#123;</span><br><span class="line">    <span class="keyword">if</span> [ -f <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">        PID=$(<span class="built_in">cat</span> <span class="string">&quot;<span class="variable">$PID_FILE</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> ps -p <span class="string">&quot;<span class="variable">$PID</span>&quot;</span> &gt; /dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">            <span class="built_in">echo</span> <span class="string">&quot;[STATUS] <span class="variable">$APP_NAME</span> 正常运行中 (PID: <span class="variable">$PID</span>)&quot;</span></span><br><span class="line">            <span class="built_in">return</span> 0</span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[STATUS] <span class="variable">$APP_NAME</span> 未运行&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 重启函数</span></span><br><span class="line"><span class="function"><span class="title">restart</span></span>() &#123;</span><br><span class="line">    stop</span><br><span class="line">    <span class="built_in">sleep</span> 2</span><br><span class="line">    start</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 7. 脚本参数分发路由</span></span><br><span class="line"><span class="keyword">case</span> <span class="string">&quot;<span class="variable">$1</span>&quot;</span> <span class="keyword">in</span></span><br><span class="line">    start)</span><br><span class="line">        start</span><br><span class="line">        ;;</span><br><span class="line">    stop)</span><br><span class="line">        stop</span><br><span class="line">        ;;</span><br><span class="line">    restart)</span><br><span class="line">        restart</span><br><span class="line">        ;;</span><br><span class="line">    status)</span><br><span class="line">        status</span><br><span class="line">        ;;</span><br><span class="line">    *)</span><br><span class="line">        <span class="built_in">echo</span> <span class="string">&quot;用法: <span class="variable">$0</span> &#123;start|stop|restart|status&#125;&quot;</span></span><br><span class="line">        <span class="built_in">exit</span> 1</span><br><span class="line">        ;;</span><br><span class="line"><span class="keyword">esac</span></span><br></pre></td></tr></table></figure>
@@ -343,6 +359,16 @@
 
   </div>
 </div>
+<!-- ad-slot:after-reward:start -->
+  <aside class="blog-ad-slot blog-ad-after-reward blog-ad-mode-sponsor" data-ad-slot="after_reward" aria-label="广告位">
+    <div class="blog-ad-meta-bar">
+      <span class="blog-ad-badge">广告位</span></div><div class="blog-ad-card-body"><div class="blog-ad-card-info">
+          <div class="blog-ad-title">文末黄金赞助位 · 诚邀合作</div><p class="blog-ad-desc">位于正文与赞赏区下方，完读转化友好；支持包月直投、云服务器/效率工具 CPS 或联盟展示广告</p></div><div class="blog-ad-card-action">
+            <a class="blog-ad-btn" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%96%87%E6%9C%AB%E6%89%93%E8%B5%8F%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+              联系投放 &rarr;
+            </a>
+          </div></div></aside>
+  <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
               <a href="/tags/Linux/" rel="tag"># Linux</a>
@@ -422,6 +448,54 @@ document.addEventListener('page:loaded', () => {
   );
 });
 </script>
+<aside class="blog-ad-slot blog-ad-right-rail blog-ad-mode-sponsor" data-ad-slot="right_rail" aria-label="赞助位">
+      <div class="blog-ad-meta-bar">
+        <span class="blog-ad-badge">赞助位</span><button type="button" class="blog-ad-close" data-ad-close="right_rail" aria-label="关闭右侧广告" title="关闭">
+            <span aria-hidden="true">&times;</span>
+          </button></div><div class="blog-ad-rail-content">
+          <div class="blog-ad-title">宽屏右侧悬浮位</div><p class="blog-ad-desc">桌面大屏专属独立展位，不遮挡正文阅读；适合开发工具、云服务返佣与技术品牌曝光</p><a class="blog-ad-btn blog-ad-btn-block" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E5%AE%BD%E5%B1%8F%E5%8F%B3%E4%BE%A7%E6%82%AC%E6%B5%AE%E4%BD%8D" rel="sponsored">
+              了解合作 &rarr;
+            </a></div></aside><script>
+    (function () {
+      var scope = 'session';
+      var prefix = 'blog_ad_closed_';
 
+      function bindCloseButtons() {
+        var buttons = document.querySelectorAll('[data-ad-close]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            if (btn.dataset.adBound) return;
+            btn.dataset.adBound = '1';
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var slotName = btn.getAttribute('data-ad-close');
+              var slotEl = btn.closest('.blog-ad-slot');
+              if (slotEl) {
+                slotEl.classList.add('is-closing');
+                setTimeout(function () {
+                  slotEl.style.display = 'none';
+                  slotEl.setAttribute('aria-hidden', 'true');
+                }, 180);
+              }
+              if (scope === 'session') {
+                try {
+                  sessionStorage.setItem(prefix + slotName, '1');
+                  document.documentElement.classList.add('ad-closed-' + slotName);
+                } catch (err) {}
+              }
+            });
+          })(buttons[i]);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindCloseButtons);
+      } else {
+        bindCloseButtons();
+      }
+      document.addEventListener('pjax:success', bindCloseButtons);
+    })();
+  </script>
 </body>
 </html>

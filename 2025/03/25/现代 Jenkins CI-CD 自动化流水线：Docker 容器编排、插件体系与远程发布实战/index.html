@@ -70,8 +70,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -277,7 +287,13 @@
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>在敏捷开发与 DevOps 体系演进中，<strong>持续集成与持续交付（CI&#x2F;CD）</strong> 是实现高质量、高频率软件发布的核心引擎。Jenkins 凭借庞大的开源生态与几乎无限的扩展插件，长期稳坐企业 CI&#x2F;CD 枢纽地位。本文详细记录在容器化基座上搭建现代 Jenkins（基于 JDK 21 运行时），完成中文汉化、构建环境依赖打通及基于 Publish Over SSH 的远程自动化部署流水线。</p>
+    <div class="post-body" itemprop="articleBody"><aside class="blog-ad-slot blog-ad-top blog-ad-mode-sponsor" data-ad-slot="post_top" aria-label="赞助"><button type="button" class="blog-ad-close" data-ad-close="post_top" aria-label="关闭此广告" title="关闭">
+        <span aria-hidden="true">&times;</span>
+      </button><a class="blog-ad-top-link" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%A0%87%E9%A2%98%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+        <span class="blog-ad-badge">赞助</span>
+        <span class="blog-ad-top-text">
+          <strong class="blog-ad-title">标题下方赞助位 · 虚位以待</strong><span class="blog-ad-sep" aria-hidden="true">·</span>
+            <span class="blog-ad-desc">适合云服务、开发者工具与技术产品推荐，收益用于维持博客持续更新</span></span><span class="blog-ad-cta">商务合作 &rarr;</span></a></aside><p>在敏捷开发与 DevOps 体系演进中，<strong>持续集成与持续交付（CI&#x2F;CD）</strong> 是实现高质量、高频率软件发布的核心引擎。Jenkins 凭借庞大的开源生态与几乎无限的扩展插件，长期稳坐企业 CI&#x2F;CD 枢纽地位。本文详细记录在容器化基座上搭建现代 Jenkins（基于 JDK 21 运行时），完成中文汉化、构建环境依赖打通及基于 Publish Over SSH 的远程自动化部署流水线。</p>
 <hr>
 <h3 id="一、-现代化-Jenkins-容器编排架构设计"><a href="#一、-现代化-Jenkins-容器编排架构设计" class="headerlink" title="一、 现代化 Jenkins 容器编排架构设计"></a>一、 现代化 Jenkins 容器编排架构设计</h3><p>采用最新支持 Java 21 的 LTS 镜像，外挂 Docker Socket 允许 Jenkins 容器具备“在容器内构建 Docker 镜像”（Docker-in-Docker &#x2F; Docker-outside-of-Docker）的能力。</p>
 <h4 id="docker-compose-yml-生产配置"><a href="#docker-compose-yml-生产配置" class="headerlink" title="docker-compose.yml 生产配置"></a><code>docker-compose.yml</code> 生产配置</h4><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="string">&quot;3.8&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="attr">jenkins:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">jenkins/jenkins:jdk21</span></span><br><span class="line">    <span class="attr">container_name:</span> <span class="string">jenkins-master</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">always</span></span><br><span class="line">    <span class="attr">user:</span> <span class="string">root</span> <span class="comment"># 生产推荐赋予必要运维权限，避免数据卷访问权限拒绝</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;8080:8080&quot;</span>   <span class="comment"># Web 管理界面</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;50000:50000&quot;</span> <span class="comment"># JNLP 节点通信端口</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/jenkins/home:/var/jenkins_home</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/var/run/docker.sock:/var/run/docker.sock</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/usr/bin/docker:/usr/bin/docker</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/maven/repo:/root/.m2/repository</span> <span class="comment"># 外挂 Maven 本地缓存仓库加速构建</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">TZ=Asia/Shanghai</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">JAVA_OPTS=&quot;-Xms1024m</span> <span class="string">-Xmx2048m</span> <span class="string">-Duser.timezone=Asia/Shanghai&quot;</span></span><br></pre></td></tr></table></figure>
@@ -333,6 +349,16 @@
 
   </div>
 </div>
+<!-- ad-slot:after-reward:start -->
+  <aside class="blog-ad-slot blog-ad-after-reward blog-ad-mode-sponsor" data-ad-slot="after_reward" aria-label="广告位">
+    <div class="blog-ad-meta-bar">
+      <span class="blog-ad-badge">广告位</span></div><div class="blog-ad-card-body"><div class="blog-ad-card-info">
+          <div class="blog-ad-title">文末黄金赞助位 · 诚邀合作</div><p class="blog-ad-desc">位于正文与赞赏区下方，完读转化友好；支持包月直投、云服务器/效率工具 CPS 或联盟展示广告</p></div><div class="blog-ad-card-action">
+            <a class="blog-ad-btn" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%96%87%E6%9C%AB%E6%89%93%E8%B5%8F%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+              联系投放 &rarr;
+            </a>
+          </div></div></aside>
+  <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
               <a href="/tags/Docker/" rel="tag"># Docker</a>
@@ -412,6 +438,54 @@ document.addEventListener('page:loaded', () => {
   );
 });
 </script>
+<aside class="blog-ad-slot blog-ad-right-rail blog-ad-mode-sponsor" data-ad-slot="right_rail" aria-label="赞助位">
+      <div class="blog-ad-meta-bar">
+        <span class="blog-ad-badge">赞助位</span><button type="button" class="blog-ad-close" data-ad-close="right_rail" aria-label="关闭右侧广告" title="关闭">
+            <span aria-hidden="true">&times;</span>
+          </button></div><div class="blog-ad-rail-content">
+          <div class="blog-ad-title">宽屏右侧悬浮位</div><p class="blog-ad-desc">桌面大屏专属独立展位，不遮挡正文阅读；适合开发工具、云服务返佣与技术品牌曝光</p><a class="blog-ad-btn blog-ad-btn-block" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E5%AE%BD%E5%B1%8F%E5%8F%B3%E4%BE%A7%E6%82%AC%E6%B5%AE%E4%BD%8D" rel="sponsored">
+              了解合作 &rarr;
+            </a></div></aside><script>
+    (function () {
+      var scope = 'session';
+      var prefix = 'blog_ad_closed_';
 
+      function bindCloseButtons() {
+        var buttons = document.querySelectorAll('[data-ad-close]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            if (btn.dataset.adBound) return;
+            btn.dataset.adBound = '1';
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var slotName = btn.getAttribute('data-ad-close');
+              var slotEl = btn.closest('.blog-ad-slot');
+              if (slotEl) {
+                slotEl.classList.add('is-closing');
+                setTimeout(function () {
+                  slotEl.style.display = 'none';
+                  slotEl.setAttribute('aria-hidden', 'true');
+                }, 180);
+              }
+              if (scope === 'session') {
+                try {
+                  sessionStorage.setItem(prefix + slotName, '1');
+                  document.documentElement.classList.add('ad-closed-' + slotName);
+                } catch (err) {}
+              }
+            });
+          })(buttons[i]);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindCloseButtons);
+      } else {
+        bindCloseButtons();
+      }
+      document.addEventListener('pjax:success', bindCloseButtons);
+    })();
+  </script>
 </body>
 </html>

@@ -74,8 +74,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -281,7 +291,13 @@
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>在现代化企业级 Web 架构中，全站 HTTPS 加密、单页应用（SPA）优雅路由与域名重定向是 Nginx 最核心的实战场景。但实际维护中，开发与运维人员经常会受到诸如 SSL 废弃指令告警、前端路由刷新 404、域名转发陷阱以及 Systemd 服务挂死（<code>Active: inactive (dead)</code>）等高频问题的困扰。本文从架构实战出发逐一突破。</p>
+    <div class="post-body" itemprop="articleBody"><aside class="blog-ad-slot blog-ad-top blog-ad-mode-sponsor" data-ad-slot="post_top" aria-label="赞助"><button type="button" class="blog-ad-close" data-ad-close="post_top" aria-label="关闭此广告" title="关闭">
+        <span aria-hidden="true">&times;</span>
+      </button><a class="blog-ad-top-link" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%A0%87%E9%A2%98%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+        <span class="blog-ad-badge">赞助</span>
+        <span class="blog-ad-top-text">
+          <strong class="blog-ad-title">标题下方赞助位 · 虚位以待</strong><span class="blog-ad-sep" aria-hidden="true">·</span>
+            <span class="blog-ad-desc">适合云服务、开发者工具与技术产品推荐，收益用于维持博客持续更新</span></span><span class="blog-ad-cta">商务合作 &rarr;</span></a></aside><p>在现代化企业级 Web 架构中，全站 HTTPS 加密、单页应用（SPA）优雅路由与域名重定向是 Nginx 最核心的实战场景。但实际维护中，开发与运维人员经常会受到诸如 SSL 废弃指令告警、前端路由刷新 404、域名转发陷阱以及 Systemd 服务挂死（<code>Active: inactive (dead)</code>）等高频问题的困扰。本文从架构实战出发逐一突破。</p>
 <hr>
 <h3 id="一、-企业级全站-HTTPS-SSL-标准配置实战"><a href="#一、-企业级全站-HTTPS-SSL-标准配置实战" class="headerlink" title="一、 企业级全站 HTTPS (SSL) 标准配置实战"></a>一、 企业级全站 HTTPS (SSL) 标准配置实战</h3><h4 id="1-证书申请与文件放置"><a href="#1-证书申请与文件放置" class="headerlink" title="1. 证书申请与文件放置"></a>1. 证书申请与文件放置</h4><p>申请到阿里云&#x2F;腾讯云或 Let’s Encrypt 证书后，将 <code>.crt</code> &#x2F; <code>.pem</code> 证书文件与 <code>.key</code> 私钥文件上传至 <code>/usr/local/nginx/conf/cert/</code>。</p>
 <h4 id="2-HTTPS-虚拟主机标准配置"><a href="#2-HTTPS-虚拟主机标准配置" class="headerlink" title="2. HTTPS 虚拟主机标准配置"></a>2. HTTPS 虚拟主机标准配置</h4><figure class="highlight nginx"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="comment"># 现代标准：在 listen 指令中显式声明 ssl，代替旧版已废弃的 &quot;ssl on;&quot; 指令</span></span><br><span class="line">    <span class="attribute">listen</span> <span class="number">443</span> ssl http2;</span><br><span class="line">    <span class="attribute">server_name</span> api.yourdomain.com;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 证书文件路径</span></span><br><span class="line">    <span class="attribute">ssl_certificate</span> cert/api.yourdomain.com.pem;</span><br><span class="line">    <span class="attribute">ssl_certificate_key</span> cert/api.yourdomain.com.key;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># SSL 会话缓存与超时优化</span></span><br><span class="line">    <span class="attribute">ssl_session_timeout</span> <span class="number">5m</span>;</span><br><span class="line">    <span class="attribute">ssl_session_cache</span> shared:SSL:<span class="number">10m</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 加密套件与现代安全协议</span></span><br><span class="line">    <span class="attribute">ssl_protocols</span> TLSv1.<span class="number">2</span> TLSv1.<span class="number">3</span>;</span><br><span class="line">    <span class="attribute">ssl_ciphers</span> ECDHE-RSA-AES128-GCM-SHA256:HIGH:!aNULL:!MD5:!RC4:!DHE;</span><br><span class="line">    <span class="attribute">ssl_prefer_server_ciphers</span> <span class="literal">on</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment"># 后端反向代理</span></span><br><span class="line">    <span class="section">location</span> / &#123;</span><br><span class="line">        <span class="attribute">proxy_pass</span> http://127.0.0.1:8088;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> Host <span class="variable">$host</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Real-IP <span class="variable">$remote_addr</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Forwarded-For <span class="variable">$proxy_add_x_forwarded_for</span>;</span><br><span class="line">        <span class="attribute">proxy_set_header</span> X-Forwarded-Proto https;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># HTTP 80 端口强制重定向至 HTTPS</span></span><br><span class="line"><span class="section">server</span> &#123;</span><br><span class="line">    <span class="attribute">listen</span> <span class="number">80</span>;</span><br><span class="line">    <span class="attribute">server_name</span> api.yourdomain.com;</span><br><span class="line">    <span class="attribute">return</span> <span class="number">301</span> https://<span class="variable">$host</span><span class="variable">$request_uri</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
@@ -348,6 +364,16 @@
 
   </div>
 </div>
+<!-- ad-slot:after-reward:start -->
+  <aside class="blog-ad-slot blog-ad-after-reward blog-ad-mode-sponsor" data-ad-slot="after_reward" aria-label="广告位">
+    <div class="blog-ad-meta-bar">
+      <span class="blog-ad-badge">广告位</span></div><div class="blog-ad-card-body"><div class="blog-ad-card-info">
+          <div class="blog-ad-title">文末黄金赞助位 · 诚邀合作</div><p class="blog-ad-desc">位于正文与赞赏区下方，完读转化友好；支持包月直投、云服务器/效率工具 CPS 或联盟展示广告</p></div><div class="blog-ad-card-action">
+            <a class="blog-ad-btn" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%96%87%E6%9C%AB%E6%89%93%E8%B5%8F%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+              联系投放 &rarr;
+            </a>
+          </div></div></aside>
+  <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
               <a href="/tags/Nginx/" rel="tag"># Nginx</a>
@@ -428,6 +454,54 @@ document.addEventListener('page:loaded', () => {
   );
 });
 </script>
+<aside class="blog-ad-slot blog-ad-right-rail blog-ad-mode-sponsor" data-ad-slot="right_rail" aria-label="赞助位">
+      <div class="blog-ad-meta-bar">
+        <span class="blog-ad-badge">赞助位</span><button type="button" class="blog-ad-close" data-ad-close="right_rail" aria-label="关闭右侧广告" title="关闭">
+            <span aria-hidden="true">&times;</span>
+          </button></div><div class="blog-ad-rail-content">
+          <div class="blog-ad-title">宽屏右侧悬浮位</div><p class="blog-ad-desc">桌面大屏专属独立展位，不遮挡正文阅读；适合开发工具、云服务返佣与技术品牌曝光</p><a class="blog-ad-btn blog-ad-btn-block" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E5%AE%BD%E5%B1%8F%E5%8F%B3%E4%BE%A7%E6%82%AC%E6%B5%AE%E4%BD%8D" rel="sponsored">
+              了解合作 &rarr;
+            </a></div></aside><script>
+    (function () {
+      var scope = 'session';
+      var prefix = 'blog_ad_closed_';
 
+      function bindCloseButtons() {
+        var buttons = document.querySelectorAll('[data-ad-close]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            if (btn.dataset.adBound) return;
+            btn.dataset.adBound = '1';
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var slotName = btn.getAttribute('data-ad-close');
+              var slotEl = btn.closest('.blog-ad-slot');
+              if (slotEl) {
+                slotEl.classList.add('is-closing');
+                setTimeout(function () {
+                  slotEl.style.display = 'none';
+                  slotEl.setAttribute('aria-hidden', 'true');
+                }, 180);
+              }
+              if (scope === 'session') {
+                try {
+                  sessionStorage.setItem(prefix + slotName, '1');
+                  document.documentElement.classList.add('ad-closed-' + slotName);
+                } catch (err) {}
+              }
+            });
+          })(buttons[i]);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindCloseButtons);
+      } else {
+        bindCloseButtons();
+      }
+      document.addEventListener('pjax:success', bindCloseButtons);
+    })();
+  </script>
 </body>
 </html>

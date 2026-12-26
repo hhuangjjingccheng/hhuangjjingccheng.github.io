@@ -69,8 +69,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -355,6 +365,54 @@ document.addEventListener('page:loaded', () => {
   );
 });
 </script>
+<aside class="blog-ad-slot blog-ad-right-rail blog-ad-mode-sponsor" data-ad-slot="right_rail" aria-label="赞助位">
+      <div class="blog-ad-meta-bar">
+        <span class="blog-ad-badge">赞助位</span><button type="button" class="blog-ad-close" data-ad-close="right_rail" aria-label="关闭右侧广告" title="关闭">
+            <span aria-hidden="true">&times;</span>
+          </button></div><div class="blog-ad-rail-content">
+          <div class="blog-ad-title">宽屏右侧悬浮位</div><p class="blog-ad-desc">桌面大屏专属独立展位，不遮挡正文阅读；适合开发工具、云服务返佣与技术品牌曝光</p><a class="blog-ad-btn blog-ad-btn-block" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E5%AE%BD%E5%B1%8F%E5%8F%B3%E4%BE%A7%E6%82%AC%E6%B5%AE%E4%BD%8D" rel="sponsored">
+              了解合作 &rarr;
+            </a></div></aside><script>
+    (function () {
+      var scope = 'session';
+      var prefix = 'blog_ad_closed_';
 
+      function bindCloseButtons() {
+        var buttons = document.querySelectorAll('[data-ad-close]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            if (btn.dataset.adBound) return;
+            btn.dataset.adBound = '1';
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var slotName = btn.getAttribute('data-ad-close');
+              var slotEl = btn.closest('.blog-ad-slot');
+              if (slotEl) {
+                slotEl.classList.add('is-closing');
+                setTimeout(function () {
+                  slotEl.style.display = 'none';
+                  slotEl.setAttribute('aria-hidden', 'true');
+                }, 180);
+              }
+              if (scope === 'session') {
+                try {
+                  sessionStorage.setItem(prefix + slotName, '1');
+                  document.documentElement.classList.add('ad-closed-' + slotName);
+                } catch (err) {}
+              }
+            });
+          })(buttons[i]);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindCloseButtons);
+      } else {
+        bindCloseButtons();
+      }
+      document.addEventListener('pjax:success', bindCloseButtons);
+    })();
+  </script>
 </body>
 </html>

@@ -77,8 +77,18 @@
 
 
 
-<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2">
-
+<link rel="dns-prefetch" href="https://waline-server-neon-theta.vercel.app"><link rel="icon" type="image/svg+xml" sizes="any" href="/images/favicon.svg?v=2"><script>
+  (function () {
+    try {
+      var slots = ['post_top', 'after_reward', 'right_rail'];
+      for (var i = 0; i < slots.length; i++) {
+        if (sessionStorage.getItem('blog_ad_closed_' + slots[i]) === '1') {
+          document.documentElement.classList.add('ad-closed-' + slots[i]);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
   <noscript>
     <link rel="stylesheet" href="/css/noscript.css">
   </noscript>
@@ -284,7 +294,13 @@
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>在真实企业级中小型系统或微服务开发测试环境中，手动逐个执行 <code>docker run</code> 维护多个服务不仅繁琐脆弱，更难以进行基础设施即代码（IaC）的版本化追溯。<strong>Docker Compose</strong> 允许开发与运维人员通过单一的 YAML 规范声明一组互相关联的容器，统一规划服务网络、环境变量、持久化卷与启动依赖关系。</p>
+    <div class="post-body" itemprop="articleBody"><aside class="blog-ad-slot blog-ad-top blog-ad-mode-sponsor" data-ad-slot="post_top" aria-label="赞助"><button type="button" class="blog-ad-close" data-ad-close="post_top" aria-label="关闭此广告" title="关闭">
+        <span aria-hidden="true">&times;</span>
+      </button><a class="blog-ad-top-link" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%A0%87%E9%A2%98%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+        <span class="blog-ad-badge">赞助</span>
+        <span class="blog-ad-top-text">
+          <strong class="blog-ad-title">标题下方赞助位 · 虚位以待</strong><span class="blog-ad-sep" aria-hidden="true">·</span>
+            <span class="blog-ad-desc">适合云服务、开发者工具与技术产品推荐，收益用于维持博客持续更新</span></span><span class="blog-ad-cta">商务合作 &rarr;</span></a></aside><p>在真实企业级中小型系统或微服务开发测试环境中，手动逐个执行 <code>docker run</code> 维护多个服务不仅繁琐脆弱，更难以进行基础设施即代码（IaC）的版本化追溯。<strong>Docker Compose</strong> 允许开发与运维人员通过单一的 YAML 规范声明一组互相关联的容器，统一规划服务网络、环境变量、持久化卷与启动依赖关系。</p>
 <hr>
 <h3 id="一、-生产级多服务编排全景架构设计"><a href="#一、-生产级多服务编排全景架构设计" class="headerlink" title="一、 生产级多服务编排全景架构设计"></a>一、 生产级多服务编排全景架构设计</h3><p>本套编排方案整合了企业开发最常用的三剑客：</p>
 <ol>
@@ -333,6 +349,16 @@
 
   </div>
 </div>
+<!-- ad-slot:after-reward:start -->
+  <aside class="blog-ad-slot blog-ad-after-reward blog-ad-mode-sponsor" data-ad-slot="after_reward" aria-label="广告位">
+    <div class="blog-ad-meta-bar">
+      <span class="blog-ad-badge">广告位</span></div><div class="blog-ad-card-body"><div class="blog-ad-card-info">
+          <div class="blog-ad-title">文末黄金赞助位 · 诚邀合作</div><p class="blog-ad-desc">位于正文与赞赏区下方，完读转化友好；支持包月直投、云服务器/效率工具 CPS 或联盟展示广告</p></div><div class="blog-ad-card-action">
+            <a class="blog-ad-btn" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E6%96%87%E6%9C%AB%E6%89%93%E8%B5%8F%E4%B8%8B%E6%96%B9%E4%BD%8D" rel="sponsored">
+              联系投放 &rarr;
+            </a>
+          </div></div></aside>
+  <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
               <a href="/tags/Docker-Compose/" rel="tag"># Docker Compose</a>
@@ -412,6 +438,54 @@ document.addEventListener('page:loaded', () => {
   );
 });
 </script>
+<aside class="blog-ad-slot blog-ad-right-rail blog-ad-mode-sponsor" data-ad-slot="right_rail" aria-label="赞助位">
+      <div class="blog-ad-meta-bar">
+        <span class="blog-ad-badge">赞助位</span><button type="button" class="blog-ad-close" data-ad-close="right_rail" aria-label="关闭右侧广告" title="关闭">
+            <span aria-hidden="true">&times;</span>
+          </button></div><div class="blog-ad-rail-content">
+          <div class="blog-ad-title">宽屏右侧悬浮位</div><p class="blog-ad-desc">桌面大屏专属独立展位，不遮挡正文阅读；适合开发工具、云服务返佣与技术品牌曝光</p><a class="blog-ad-btn blog-ad-btn-block" href="mailto:hhuangjjingccheng@gmail.com?subject=%E5%8D%9A%E5%AE%A2%E5%B9%BF%E5%91%8A%E5%90%88%E4%BD%9C-%E5%AE%BD%E5%B1%8F%E5%8F%B3%E4%BE%A7%E6%82%AC%E6%B5%AE%E4%BD%8D" rel="sponsored">
+              了解合作 &rarr;
+            </a></div></aside><script>
+    (function () {
+      var scope = 'session';
+      var prefix = 'blog_ad_closed_';
 
+      function bindCloseButtons() {
+        var buttons = document.querySelectorAll('[data-ad-close]');
+        for (var i = 0; i < buttons.length; i++) {
+          (function (btn) {
+            if (btn.dataset.adBound) return;
+            btn.dataset.adBound = '1';
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              var slotName = btn.getAttribute('data-ad-close');
+              var slotEl = btn.closest('.blog-ad-slot');
+              if (slotEl) {
+                slotEl.classList.add('is-closing');
+                setTimeout(function () {
+                  slotEl.style.display = 'none';
+                  slotEl.setAttribute('aria-hidden', 'true');
+                }, 180);
+              }
+              if (scope === 'session') {
+                try {
+                  sessionStorage.setItem(prefix + slotName, '1');
+                  document.documentElement.classList.add('ad-closed-' + slotName);
+                } catch (err) {}
+              }
+            });
+          })(buttons[i]);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindCloseButtons);
+      } else {
+        bindCloseButtons();
+      }
+      document.addEventListener('pjax:success', bindCloseButtons);
+    })();
+  </script>
 </body>
 </html>
