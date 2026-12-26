@@ -1384,7 +1384,7 @@ pre code {
   vertical-align: middle;
 }
 .links-of-author a::before {
-  background: #ff4b65;
+  background: #1cb8dd;
   display: inline-block;
   margin-right: 3px;
   transform: translateY(-2px);
@@ -3328,7 +3328,7 @@ html.ad-closed-right_rail .blog-ad-right-rail {
   display: none;
   flex-direction: column;
   position: fixed;
-  top: 48px;
+  top: 67px;
   right: 2px;
   bottom: 2px;
   width: 200px;
@@ -4055,5 +4055,198 @@ mark.search-keyword {
   }
   .search-popup .search-result-container {
     max-height: calc(86vh - 58px);
+  }
+}
+.category-all-page {
+  text-align: center;
+}
+.category-all-page .category-all-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 26px;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--home-pill-bg);
+  border: 1px solid var(--home-pill-border);
+  font-size: 13.5px;
+  color: var(--home-muted);
+  letter-spacing: 0.02em;
+}
+.category-all-page .category-all-title::before {
+  content: "\f07c";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  color: var(--home-accent);
+  font-size: 13px;
+}
+.category-all-page .category-all {
+  margin-top: 0;
+  text-align: left;
+}
+.category-all-page .category-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.category-all-page .category-list > .category-list-item {
+  display: flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  align-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--home-card-bg);
+  border: 1px solid var(--home-card-border);
+  box-shadow: var(--home-card-shadow);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.category-all-page .category-list > .category-list-item:hover {
+  transform: translateY(-3px);
+  background: var(--home-card-bg-hover);
+  border-color: var(--home-card-border-hover);
+  box-shadow: var(--home-card-shadow-hover);
+}
+.category-all-page .category-list > .category-list-item > .category-list-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04em;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-color);
+  border-bottom: none !important;
+  text-decoration: none !important;
+  transition: color 0.18s ease;
+}
+.category-all-page .category-list > .category-list-item > .category-list-link::before {
+  content: "\f07b";
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  font-size: 0.9em;
+  color: var(--home-accent);
+  opacity: 0.9;
+}
+.category-all-page .category-list > .category-list-item > .category-list-link:hover {
+  color: var(--home-accent);
+}
+.category-all-page .category-list > .category-list-item > .category-list-count {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--home-accent-soft);
+  border: 1px solid var(--home-accent-border);
+  color: var(--home-accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.category-all-page .category-list-child {
+  flex-basis: 100%;
+  display: flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed var(--home-card-border);
+}
+.category-all-page .category-list-child > .category-list-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--home-pill-bg);
+  border: 1px solid var(--home-pill-border);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.category-all-page .category-list-child > .category-list-item:hover {
+  background: var(--home-accent-soft);
+  border-color: var(--home-accent-border);
+  transform: translateY(-1px);
+}
+.category-all-page .category-list-child > .category-list-item:hover > .category-list-link {
+  color: var(--home-accent);
+}
+.category-all-page .category-list-child > .category-list-item > .category-list-link {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-color);
+  border-bottom: none !important;
+  text-decoration: none !important;
+}
+.category-all-page .category-list-child > .category-list-item > .category-list-count {
+  margin-left: 2px;
+  padding: 0 5px;
+  min-width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--home-pill-bg);
+  color: var(--home-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .category-all-page .category-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .category-all-page .category-list > .category-list-item {
+    padding: 15px 16px;
+  }
+}
+.main-inner.category.posts-collapse .post-block {
+  background: var(--home-card-bg);
+  border: 1px solid var(--home-card-border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  box-shadow: var(--home-card-shadow);
+}
+.main-inner.category.posts-collapse .collection-title .collection-header small {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--home-accent-soft);
+  border: 1px solid var(--home-accent-border);
+  color: var(--home-accent);
+  font-size: 0.48em;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.main-inner.category.posts-collapse article .post-header {
+  border-bottom: 1px dashed var(--home-card-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 10px 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.main-inner.category.posts-collapse article .post-header:hover {
+  background: var(--home-pill-bg);
+  border-bottom-color: var(--home-accent-border);
+}
+@media (max-width: 767px) {
+  .main-inner.category.posts-collapse .post-block {
+    padding: 20px 16px;
   }
 }
