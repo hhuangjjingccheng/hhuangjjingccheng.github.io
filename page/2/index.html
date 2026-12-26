@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="人民必须当家做主！">
 <meta property="og:type" content="website">
@@ -57,7 +57,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
 <script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
 
-  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
 
 
 
@@ -112,6 +114,7 @@
 
   <div class="site-nav-right">
     <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
     </div>
   </div>
 </div>
@@ -120,12 +123,85 @@
 
 <nav class="site-nav">
   <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
   </ul>
 </nav>
 
 
 
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="home-explore-bar" aria-label="站点概览与分类快速导航">
+    <div class="home-explore-stats">
+      <span class="home-stat-chip">
+        <i class="fa fa-feather-alt" aria-hidden="true"></i>
+        <strong>36</strong> 篇文章
+      </span>
+      <span class="home-stat-chip">
+        <i class="fa fa-folder-open" aria-hidden="true"></i>
+        <strong>23</strong> 个专栏
+      </span>
+      <span class="home-stat-chip">
+        <i class="fa fa-tags" aria-hidden="true"></i>
+        <strong>152</strong> 个标签
+      </span>
+    </div>
 
+    <div class="home-explore-cats">
+      <a class="home-cat-pill is-active" href="/">
+        全部
+        <span class="home-cat-count">36</span>
+      </a><a class="home-cat-pill" href="/categories/%E8%BF%90%E7%BB%B4%E5%9F%BA%E7%9F%B3/">
+            运维基石
+            <span class="home-cat-count">5</span>
+          </a><a class="home-cat-pill" href="/categories/%E5%8D%9A%E5%AE%A2%E6%8C%87%E5%8D%97/">
+            博客指南
+            <span class="home-cat-count">3</span>
+          </a><a class="home-cat-pill" href="/categories/Java/">
+            Java
+            <span class="home-cat-count">3</span>
+          </a><a class="home-cat-pill" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">
+            数据库
+            <span class="home-cat-count">3</span>
+          </a><a class="home-cat-pill" href="/categories/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84/">
+            微服务架构
+            <span class="home-cat-count">3</span>
+          </a><a class="home-cat-pill" href="/categories/%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/">
+            反向代理
+            <span class="home-cat-count">2</span>
+          </a><a class="home-cat-pill" href="/categories/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/">
+            开发工具
+            <span class="home-cat-count">1</span>
+          </a><a class="home-cat-pill" href="/categories/%E5%AE%B9%E5%99%A8%E7%BC%96%E6%8E%92/">
+            容器编排
+            <span class="home-cat-count">1</span>
+          </a><a class="home-cat-pill home-cat-more" href="/categories/">
+          全部专栏 &rarr;
+        </a></div>
+  </div>
 </header>
         
   
@@ -276,6 +352,21 @@
       <span class="waline-pageview-count" data-path="/2025/07/28/%E7%A0%94%E5%8F%91%E5%B7%A5%E7%A8%8B%E6%95%88%E8%83%BD%E4%B8%8E%E7%A0%94%E5%8F%91%E8%A7%84%E8%8C%83%EF%BC%9AIntelliJ%20IDEA%20%E9%AB%98%E6%95%88%E9%85%8D%E7%BD%AE%E3%80%81%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83%E4%B8%8E%20Git%20%E5%8D%8F%E5%90%8C%E5%B7%A5%E7%A8%8B/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>864</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -285,41 +376,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>优秀的代码不仅在于逻辑运行正确，更体现在统一的代码工程规范、清晰的作者与版本变更注释、以及整洁的代码结构中。作为资深工程师与架构师，不仅要自己高效产出，更要通过工具链与规则引领团队效能。本文汇总 IntelliJ IDEA 生产级配置体系、Git 跨仓协同以及 Maven 依赖解析实战指南。</p>
-<hr>
-<h3 id="一、-团队级标准类注释与方法模板配置"><a href="#一、-团队级标准类注释与方法模板配置" class="headerlink" title="一、 团队级标准类注释与方法模板配置"></a>一、 团队级标准类注释与方法模板配置</h3><p>统一的代码头部注释是规范化工程交付的基础。在 <code>Settings -&gt; Editor -&gt; File and Code Templates -&gt; Includes -&gt; File Header</code> 中配置：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@Description</span>: $&#123;description&#125;</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@Author</span>: $&#123;USER&#125;</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@Date</span>: $&#123;DATE&#125; $&#123;TIME&#125;</span></span><br><span class="line"><span class="comment"> * <span class="doctag">@Version</span>: 1.0.0</span></span><br><span class="line"><span class="comment"> */</span></span><br></pre></td></tr></table></figure>
-<p>新建 Java 类时，IDEA 会自动填充规范的元信息，杜绝代码无责任人、无功能说明的隐患。</p>
-<hr>
-<h3 id="二、-自动清除无效-Import-语句配置"><a href="#二、-自动清除无效-Import-语句配置" class="headerlink" title="二、 自动清除无效 Import 语句配置"></a>二、 自动清除无效 Import 语句配置</h3><p>在日常编码与重构过程中，删除了某些业务代码后，文件头部往往会残留许多无用的 <code>import</code> 语句。通过 IDEA 自动化配置，可在保存或键入时由 IDE 自动精简，保持代码零冗余。</p>
-<h4 id="1-配置全局自动优化-Import"><a href="#1-配置全局自动优化-Import" class="headerlink" title="1. 配置全局自动优化 Import"></a>1. 配置全局自动优化 Import</h4><p>在 <code>Settings -&gt; Editor -&gt; General -&gt; Auto Import</code> 中勾选：</p>
-<ul>
-<li><strong>Add unambiguous imports on the fly</strong>（自动导入明确的类）</li>
-<li><strong>Optimize imports on the fly (for current project)</strong>（自动清除未引用的无用导入）</li>
-</ul>
-<p>实操效果如下：<br><img src="/images/posts/idea-clean-import-01.png" alt="自动优化import配置1"><br><img src="/images/posts/idea-clean-import-02.png" alt="自动清除无用import配置2"><br><img src="/images/posts/idea-clean-import-03.png" alt="快捷键自动清除验证"></p>
-<h4 id="2-手工全局批量优化"><a href="#2-手工全局批量优化" class="headerlink" title="2. 手工全局批量优化"></a>2. 手工全局批量优化</h4><ul>
-<li>Windows &#x2F; Linux 快捷键：<code>Ctrl + Alt + O</code></li>
-<li>macOS 快捷键：<code>Control + Option + O</code></li>
-</ul>
-<p>界面设置如下所示：<br><img src="/images/posts/idea-remove-unused-01.png" alt="IDEA自动去除未使用引用"><br><img src="/images/posts/idea-remove-unused-02.png" alt="开启全局自动去除"></p>
-<hr>
-<h3 id="三、-工程目录视界治理与-SQL-Dialect-警告消除"><a href="#三、-工程目录视界治理与-SQL-Dialect-警告消除" class="headerlink" title="三、 工程目录视界治理与 SQL Dialect 警告消除"></a>三、 工程目录视界治理与 SQL Dialect 警告消除</h3><h4 id="1-隐藏-idea-等-IDE-专属工程私有目录"><a href="#1-隐藏-idea-等-IDE-专属工程私有目录" class="headerlink" title="1. 隐藏 .idea 等 IDE 专属工程私有目录"></a>1. 隐藏 <code>.idea</code> 等 IDE 专属工程私有目录</h4><p>避免项目目录结构中暴露繁杂的 <code>.idea</code> 配置文件夹：<br>在 <code>Settings -&gt; Editor -&gt; File Types -&gt; Ignored Files and Folders</code> 中追加：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">.idea;*.iml;target;</span><br></pre></td></tr></table></figure>
-
-<h4 id="2-消除-“SQL-dialect-is-not-configured”-警告"><a href="#2-消除-“SQL-dialect-is-not-configured”-警告" class="headerlink" title="2. 消除 “SQL dialect is not configured” 警告"></a>2. 消除 “SQL dialect is not configured” 警告</h4><p>在编写 MyBatis XML 或注解中的 SQL 语句时，IDEA 经常出现黄色高亮警告 <code>SQL dialect is not configured</code>。<br><strong>消除方式</strong>：进入 <code>Settings -&gt; Languages &amp; Frameworks -&gt; SQL Dialects</code>，将 Global &#x2F; Project SQL Dialect 统一指定为 <code>MySQL</code>，消除警告并开启针对 MySQL 关键字的智能语法补全。</p>
-<hr>
-<h3 id="四、-Git-仓库无损迁移与凭证冲突破解"><a href="#四、-Git-仓库无损迁移与凭证冲突破解" class="headerlink" title="四、 Git 仓库无损迁移与凭证冲突破解"></a>四、 Git 仓库无损迁移与凭证冲突破解</h3><h4 id="1-从旧-Git-SVN-仓库平滑全量迁移至新平台（保留完整-Commit-历史）"><a href="#1-从旧-Git-SVN-仓库平滑全量迁移至新平台（保留完整-Commit-历史）" class="headerlink" title="1. 从旧 Git &#x2F; SVN 仓库平滑全量迁移至新平台（保留完整 Commit 历史）"></a>1. 从旧 Git &#x2F; SVN 仓库平滑全量迁移至新平台（保留完整 Commit 历史）</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 以镜像方式完整拉取老仓库的裸版本库</span></span><br><span class="line">git <span class="built_in">clone</span> --bare https://old-gitee.com/team/old-repo.git</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 进入裸仓库</span></span><br><span class="line"><span class="built_in">cd</span> old-repo.git</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 以镜像方式全量推送到新公司 GitLab / Gitee 仓库</span></span><br><span class="line">git push --mirror https://new-gitlab.com/arch/new-repo.git</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 删除本地临时裸库</span></span><br><span class="line"><span class="built_in">cd</span> .. &amp;&amp; <span class="built_in">rm</span> -rf old-repo.git</span><br></pre></td></tr></table></figure>
-
-<h4 id="2-切换-Gitee-GitHub-账号报错-unable-to-access-403"><a href="#2-切换-Gitee-GitHub-账号报错-unable-to-access-403" class="headerlink" title="2. 切换 Gitee &#x2F; GitHub 账号报错 unable to access 403"></a>2. 切换 Gitee &#x2F; GitHub 账号报错 <code>unable to access 403</code></h4><p><strong>原因</strong>：系统操作系统的凭证管理器（Windows 凭据管理器 &#x2F; macOS 钥匙串）缓存了旧账号的失效密码。<br><strong>解决</strong>：</p>
-<ul>
-<li>Windows：打开 <code>控制面板</code> -&gt; <code>用户账户</code> -&gt; <code>凭据管理器</code> -&gt; <code>Windows 凭据</code>，找到 <code>git:https://gitee.com</code> 进行编辑或删除后重新认证。</li>
-<li>macOS：打开 <code>钥匙串访问 (Keychain Access)</code>，搜索 <code>gitee.com</code> 并删除对应的凭证记录。</li>
-</ul>
-<hr>
-<h3 id="五、-Maven-依赖下载失败与命令行修复"><a href="#五、-Maven-依赖下载失败与命令行修复" class="headerlink" title="五、 Maven 依赖下载失败与命令行修复"></a>五、 Maven 依赖下载失败与命令行修复</h3><p>当遇到本地某些 jar 报红且无法自动更新时，可直接通过命令行强制拉取并打入本地仓库：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mvn dependency:get   -DremoteRepositories=https://maven.aliyun.com/repository/public   -DgroupId=de.codecentric   -DartifactId=spring-boot-admin-starter-client   -Dversion=2.6.8</span><br></pre></td></tr></table></figure>
-
+          <p class="post-auto-excerpt">优秀的代码不仅在于逻辑运行正确，更体现在统一的代码工程规范、清晰的作者与版本变更注释、以及整洁的代码结构中。作为资深工程师与架构师，不仅要自己高效产出，更要通过工具链与规则引领团队效能。本文汇总 IntelliJ IDEA 生产级配置体系、Git 跨仓协同以及 Maven 依赖解析实战指南。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2025/07/28/%E7%A0%94%E5%8F%91%E5%B7%A5%E7%A8%8B%E6%95%88%E8%83%BD%E4%B8%8E%E7%A0%94%E5%8F%91%E8%A7%84%E8%8C%83%EF%BC%9AIntelliJ%20IDEA%20%E9%AB%98%E6%95%88%E9%85%8D%E7%BD%AE%E3%80%81%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83%E4%B8%8E%20Git%20%E5%8D%8F%E5%90%8C%E5%B7%A5%E7%A8%8B/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -420,6 +485,21 @@
       <span class="waline-pageview-count" data-path="/2025/03/25/%E7%8E%B0%E4%BB%A3%20Jenkins%20CI-CD%20%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%81%E6%B0%B4%E7%BA%BF%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E7%BC%96%E6%8E%92%E3%80%81%E6%8F%92%E4%BB%B6%E4%BD%93%E7%B3%BB%E4%B8%8E%E8%BF%9C%E7%A8%8B%E5%8F%91%E5%B8%83%E5%AE%9E%E6%88%98/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>820</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -429,38 +509,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在敏捷开发与 DevOps 体系演进中，<strong>持续集成与持续交付（CI&#x2F;CD）</strong> 是实现高质量、高频率软件发布的核心引擎。Jenkins 凭借庞大的开源生态与几乎无限的扩展插件，长期稳坐企业 CI&#x2F;CD 枢纽地位。本文详细记录在容器化基座上搭建现代 Jenkins（基于 JDK 21 运行时），完成中文汉化、构建环境依赖打通及基于 Publish Over SSH 的远程自动化部署流水线。</p>
-<hr>
-<h3 id="一、-现代化-Jenkins-容器编排架构设计"><a href="#一、-现代化-Jenkins-容器编排架构设计" class="headerlink" title="一、 现代化 Jenkins 容器编排架构设计"></a>一、 现代化 Jenkins 容器编排架构设计</h3><p>采用最新支持 Java 21 的 LTS 镜像，外挂 Docker Socket 允许 Jenkins 容器具备“在容器内构建 Docker 镜像”（Docker-in-Docker &#x2F; Docker-outside-of-Docker）的能力。</p>
-<h4 id="docker-compose-yml-生产配置"><a href="#docker-compose-yml-生产配置" class="headerlink" title="docker-compose.yml 生产配置"></a><code>docker-compose.yml</code> 生产配置</h4><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="string">&quot;3.8&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="attr">jenkins:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">jenkins/jenkins:jdk21</span></span><br><span class="line">    <span class="attr">container_name:</span> <span class="string">jenkins-master</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">always</span></span><br><span class="line">    <span class="attr">user:</span> <span class="string">root</span> <span class="comment"># 生产推荐赋予必要运维权限，避免数据卷访问权限拒绝</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;8080:8080&quot;</span>   <span class="comment"># Web 管理界面</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;50000:50000&quot;</span> <span class="comment"># JNLP 节点通信端口</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/jenkins/home:/var/jenkins_home</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/var/run/docker.sock:/var/run/docker.sock</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/usr/bin/docker:/usr/bin/docker</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/maven/repo:/root/.m2/repository</span> <span class="comment"># 外挂 Maven 本地缓存仓库加速构建</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">TZ=Asia/Shanghai</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">JAVA_OPTS=&quot;-Xms1024m</span> <span class="string">-Xmx2048m</span> <span class="string">-Duser.timezone=Asia/Shanghai&quot;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动 Jenkins 容器</span></span><br><span class="line">docker compose up -d</span><br><span class="line"></span><br><span class="line"><span class="comment"># 提取初次启动管理员密码</span></span><br><span class="line"><span class="built_in">cat</span> /data/jenkins/home/secrets/initialAdminPassword</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="二、-核心插件体系与界面中文汉化"><a href="#二、-核心插件体系与界面中文汉化" class="headerlink" title="二、 核心插件体系与界面中文汉化"></a>二、 核心插件体系与界面中文汉化</h3><p>初始化安装选择“推荐插件”，完成后在 <code>Dashboard -&gt; Manage Jenkins -&gt; Plugins</code> 中补全生产关键插件：</p>
-<ol>
-<li><strong>Localization: Chinese (Simplified)</strong>：官方简体中文汉化语言包，彻底消除界面中英混杂。</li>
-<li><strong>Git Plugin</strong>：拉取 GitHub &#x2F; Gitee &#x2F; GitLab 源码仓库。</li>
-<li><strong>Maven Integration plugin</strong>：专用于 Java Maven 工程构建与依赖解析。</li>
-<li><strong>Publish Over SSH</strong>：构建完成后将编译产物（Jar&#x2F;War）远程分发到生产目标服务器并执行自动化重启脚本。</li>
-<li><strong>Docker Pipeline</strong>：支持在 Jenkinsfile 中直接声明 Docker 容器构建阶段。</li>
-</ol>
-<hr>
-<h3 id="三、-Publish-Over-SSH-远程分发生产实战与排坑"><a href="#三、-Publish-Over-SSH-远程分发生产实战与排坑" class="headerlink" title="三、 Publish Over SSH 远程分发生产实战与排坑"></a>三、 Publish Over SSH 远程分发生产实战与排坑</h3><h4 id="1-全局-SSH-凭据配置"><a href="#1-全局-SSH-凭据配置" class="headerlink" title="1. 全局 SSH 凭据配置"></a>1. 全局 SSH 凭据配置</h4><p>在 <code>Manage Jenkins -&gt; System -&gt; Publish Over SSH</code> 中配置生产服务器节点：</p>
-<ul>
-<li><strong>Hostname</strong>：生产服务器内网 IP（如 <code>192.168.10.88</code>）</li>
-<li><strong>Username</strong>：<code>root</code> 或专属发布账号 <code>deploy</code></li>
-<li><strong>Remote Directory</strong>：指定发布根路径，例如 <code>/data/deploy</code></li>
-<li><strong>Key &#x2F; Passphrase</strong>：配置 Jenkins 宿主机的私钥或目标机密码</li>
-</ul>
-<h4 id="2-经典故障排查：SSH-远程执行-Shell-脚本由于环境变量缺失退出"><a href="#2-经典故障排查：SSH-远程执行-Shell-脚本由于环境变量缺失退出" class="headerlink" title="2. 经典故障排查：SSH 远程执行 Shell 脚本由于环境变量缺失退出"></a>2. 经典故障排查：SSH 远程执行 Shell 脚本由于环境变量缺失退出</h4><p><strong>故障现象</strong>：Jenkins 提示传输文件成功，且日志显示执行了 <code>sh /data/deploy/service.sh restart</code>，但登录生产服务器发现进程并未启动。<br><strong>根因剖析</strong>：</p>
-<ul>
-<li>SSH 远程非交互式执行命令时，<strong>不会自动加载 <code>/etc/profile</code> 或 <code>~/.bashrc</code> 中的环境变量</strong>，导致脚本中的 <code>java</code> 命令找不到（报错 <code>java: command not found</code>）。</li>
-<li><strong>解决方案</strong>：在 Jenkins 的 <code>Exec command</code> 输入框首行必须强制载入环境变量：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">source</span> /etc/profile</span><br><span class="line"><span class="built_in">export</span> JAVA_HOME=/usr/local/java/jdk-17</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$JAVA_HOME</span>/bin:<span class="variable">$PATH</span></span><br><span class="line">sh /data/deploy/service.sh restart</span><br></pre></td></tr></table></figure></li>
-</ul>
-<hr>
-<h3 id="四、-声明式-Jenkinsfile-自动化流水线示例"><a href="#四、-声明式-Jenkinsfile-自动化流水线示例" class="headerlink" title="四、 声明式 Jenkinsfile 自动化流水线示例"></a>四、 声明式 Jenkinsfile 自动化流水线示例</h3><figure class="highlight groovy"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line">pipeline &#123;</span><br><span class="line">    agent any</span><br><span class="line"></span><br><span class="line">    tools &#123;</span><br><span class="line">        maven <span class="string">&#x27;Maven-3.8.6&#x27;</span></span><br><span class="line">        jdk <span class="string">&#x27;JDK-17&#x27;</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    stages &#123;</span><br><span class="line">        stage(<span class="string">&#x27;代码检出 Checkout&#x27;</span>) &#123;</span><br><span class="line">            steps &#123;</span><br><span class="line">                git <span class="attr">branch:</span> <span class="string">&#x27;main&#x27;</span>, <span class="attr">credentialsId:</span> <span class="string">&#x27;gitlab-token&#x27;</span>, <span class="attr">url:</span> <span class="string">&#x27;https://gitlab.internal.com/backend/shop-api.git&#x27;</span></span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        stage(<span class="string">&#x27;Maven 编译打包&#x27;</span>) &#123;</span><br><span class="line">            steps &#123;</span><br><span class="line">                sh <span class="string">&#x27;mvn clean package -DskipTests=true&#x27;</span></span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        stage(<span class="string">&#x27;远程分发与发布&#x27;</span>) &#123;</span><br><span class="line">            steps &#123;</span><br><span class="line">                sshPublisher(<span class="attr">publishers:</span> [</span><br><span class="line">                    sshPublisherDesc(</span><br><span class="line">                        <span class="symbol">configName:</span> <span class="string">&#x27;Prod-Server-01&#x27;</span>,</span><br><span class="line">                        <span class="symbol">transfers:</span> [</span><br><span class="line">                            sshTransfer(</span><br><span class="line">                                <span class="symbol">sourceFiles:</span> <span class="string">&#x27;target/*.jar&#x27;</span>,</span><br><span class="line">                                <span class="symbol">removePrefix:</span> <span class="string">&#x27;target&#x27;</span>,</span><br><span class="line">                                <span class="symbol">remoteDirectory:</span> <span class="string">&#x27;shop-api&#x27;</span>,</span><br><span class="line">                                <span class="symbol">execCommand:</span> <span class="string">&#x27;source /etc/profile &amp;&amp; sh /data/deploy/shop-api/service.sh restart&#x27;</span></span><br><span class="line">                            )</span><br><span class="line">                        ]</span><br><span class="line">                    )</span><br><span class="line">                ])</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
+          <p class="post-auto-excerpt">在敏捷开发与 DevOps 体系演进中，持续集成与持续交付（CI&amp;#x2F;CD） 是实现高质量、高频率软件发布的核心引擎。Jenkins 凭借庞大的开源生态与几乎无限的扩展插件，长期稳坐企业 CI&amp;#x2F;CD 枢纽地位。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2025/03/25/%E7%8E%B0%E4%BB%A3%20Jenkins%20CI-CD%20%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%81%E6%B0%B4%E7%BA%BF%EF%BC%9ADocker%20%E5%AE%B9%E5%99%A8%E7%BC%96%E6%8E%92%E3%80%81%E6%8F%92%E4%BB%B6%E4%BD%93%E7%B3%BB%E4%B8%8E%E8%BF%9C%E7%A8%8B%E5%8F%91%E5%B8%83%E5%AE%9E%E6%88%98/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -561,6 +618,21 @@
       <span class="waline-pageview-count" data-path="/2024/11/18/Linux%20%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E6%80%A7%E8%83%BD%E8%AF%8A%E6%96%AD%E4%B8%8E%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ACPU%E3%80%81%E5%86%85%E5%AD%98%E4%B8%8E%E8%BF%9B%E7%A8%8B%E6%BA%AF%E6%BA%90%E5%AE%9E%E6%88%98/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -570,49 +642,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>当线上监控突然报警、服务吞吐暴跌、系统响应延迟飙升时，能够沉着冷静地在 Linux 终端通过标准命令工具链快速定位 CPU 负载瓶颈、内存泄漏根因及幽灵进程物理路径，是资深 SRE 工程师与高级架构师的核心看家本领。本文结合实战场景，全景总结 Linux 性能排障方法论。</p>
-<hr>
-<h3 id="一、-CPU-与系统负载监控诊断-top-htop-uptime"><a href="#一、-CPU-与系统负载监控诊断-top-htop-uptime" class="headerlink" title="一、 CPU 与系统负载监控诊断 (top &#x2F; htop &#x2F; uptime)"></a>一、 CPU 与系统负载监控诊断 (<code>top</code> &#x2F; <code>htop</code> &#x2F; <code>uptime</code>)</h3><h4 id="1-查看平均负载-Load-Average"><a href="#1-查看平均负载-Load-Average" class="headerlink" title="1. 查看平均负载 (Load Average)"></a>1. 查看平均负载 (Load Average)</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">uptime</span></span><br><span class="line"><span class="comment"># 输出示例: 15:30:21 up 120 days, 3 users, load average: 4.85, 2.70, 1.15</span></span><br></pre></td></tr></table></figure>
-<ul>
-<li><strong>核心逻辑</strong>：三个数值分别代表过去 1 分钟、5 分钟、15 分钟的 CPU 运行队列长度。</li>
-<li><strong>阈值标准</strong>：若 1 分钟 Load Average 超过了 CPU 物理逻辑核心数（<code>lscpu</code> 查探），表明 CPU 已处于过载排队状态。</li>
-</ul>
-<h4 id="2-top-命令实战精解"><a href="#2-top-命令实战精解" class="headerlink" title="2. top 命令实战精解"></a>2. <code>top</code> 命令实战精解</h4><p>执行 <code>top</code> 后，键盘按 <code>P</code>（按 CPU 消耗降序排序），按 <code>M</code>（按内存占用降序排序）：</p>
-<ul>
-<li><code>us (user)</code>：用户态 CPU 耗时，过高通常意味着 Java 代码有死循环、高频正则匹配或频繁 GC。</li>
-<li><code>sy (system)</code>：内核态 CPU 耗时，过高通常意味着系统调用过多（上下文切换过频、高频 I&#x2F;O 阻塞）。</li>
-<li><code>wa (iowait)</code>：等待 I&#x2F;O 耗时，过高表明磁盘写入饱和或发生大量 Swap 换页。</li>
-</ul>
-<hr>
-<h3 id="二、-内存使用指标与-Buffers-Cache-深入解读-free-m"><a href="#二、-内存使用指标与-Buffers-Cache-深入解读-free-m" class="headerlink" title="二、 内存使用指标与 Buffers&#x2F;Cache 深入解读 (free -m)"></a>二、 内存使用指标与 Buffers&#x2F;Cache 深入解读 (<code>free -m</code>)</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">free -h</span><br><span class="line"><span class="comment">#               total        used        free      shared  buff/cache   available</span></span><br><span class="line"><span class="comment"># Mem:           15Gi       8.2Gi       1.1Gi       230Mi       5.7Gi       6.8Gi</span></span><br><span class="line"><span class="comment"># Swap:         2.0Gi       128Mi       1.9Gi</span></span><br></pre></td></tr></table></figure>
-
-<h4 id="关键指标解读："><a href="#关键指标解读：" class="headerlink" title="关键指标解读："></a>关键指标解读：</h4><ol>
-<li><strong><code>free</code> 与 <code>available</code> 的区别</strong>：<ul>
-<li><code>free</code> 是完全未被任何进程使用的物理内存。</li>
-<li><code>available</code> 是系统预估在不触发 Swap 的前提下，当前新启动一个进程<strong>真正能够分配到的最大内存</strong>（包含了可被内核快速回收的 Page Cache 和 Buffer）。</li>
-</ul>
-</li>
-<li><strong><code>buff/cache</code></strong>：Linux 遵循“尽可能利用空闲物理内存来缓存磁盘数据”的哲学，这部分内存可在应用需要时秒级释放，无需恐慌。</li>
-<li><strong>Swap 预警</strong>：若 Swap 的 <code>used</code> 持续攀升，说明物理内存已严重枯竭，系统已出现性能严重劣化。</li>
-</ol>
-<hr>
-<h3 id="三、-进程精准溯源：反查-Java-进程物理存放目录"><a href="#三、-进程精准溯源：反查-Java-进程物理存放目录" class="headerlink" title="三、 进程精准溯源：反查 Java 进程物理存放目录"></a>三、 进程精准溯源：反查 Java 进程物理存放目录</h3><p>线上运行了多个同名 <code>java -jar</code> 进程时，常因运维人员没有规范记录，找不到正在运行的进程到底部署在哪个目录下。</p>
-<h4 id="1-方案一：pwdx-最快最稳"><a href="#1-方案一：pwdx-最快最稳" class="headerlink" title="1. 方案一：pwdx &lt;PID&gt; (最快最稳)"></a>1. 方案一：<code>pwdx &lt;PID&gt;</code> (最快最稳)</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 获取进程 PID 为 18234 的工作目录</span></span><br><span class="line">pwdx 18234</span><br><span class="line"><span class="comment"># 输出: 18234: /data/services/shop-order-api</span></span><br></pre></td></tr></table></figure>
-
-<h4 id="2-方案二：查看-proc-PID-cwd-软链接"><a href="#2-方案二：查看-proc-PID-cwd-软链接" class="headerlink" title="2. 方案二：查看 /proc/[PID]/cwd 软链接"></a>2. 方案二：查看 <code>/proc/[PID]/cwd</code> 软链接</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ls</span> -l /proc/18234/cwd</span><br><span class="line"><span class="comment"># lrwxrwxrwx 1 root root 0 Oct 21 15:30 /proc/18234/cwd -&gt; /data/services/shop-order-api</span></span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="四、-Linux-发行版与内核版本侦测"><a href="#四、-Linux-发行版与内核版本侦测" class="headerlink" title="四、 Linux 发行版与内核版本侦测"></a>四、 Linux 发行版与内核版本侦测</h3><p>在编写跨平台兼容脚本或排查底层容器兼容性时，需要精准识别当前操作系统发行版：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 查看内核版本</span></span><br><span class="line"><span class="built_in">cat</span> /proc/version</span><br><span class="line"><span class="built_in">uname</span> -a</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 查看操作系统发行版发行说明</span></span><br><span class="line">lsb_release -a</span><br><span class="line"><span class="built_in">cat</span> /etc/os-release</span><br></pre></td></tr></table></figure>
-
-<p>以下为真实环境中查看内核及版本的命令行回显验证：<br><img src="/images/posts/linux-version-01.jpeg" alt="查看Linux内核版本命令1"><br><img src="/images/posts/linux-version-02.jpeg" alt="查看Linux系统信息2"><br><img src="/images/posts/linux-version-03.jpeg" alt="查看发行版详情3"><br><img src="/images/posts/linux-version-04.jpeg" alt="查看系统版本总览4"></p>
-<hr>
-<h3 id="五、-Vim-编辑冲突与系统级清理技巧"><a href="#五、-Vim-编辑冲突与系统级清理技巧" class="headerlink" title="五、 Vim 编辑冲突与系统级清理技巧"></a>五、 Vim 编辑冲突与系统级清理技巧</h3><h4 id="1-Vim-报错-Found-a-swap-file-by-the-name"><a href="#1-Vim-报错-Found-a-swap-file-by-the-name" class="headerlink" title="1. Vim 报错 Found a swap file by the name ..."></a>1. Vim 报错 <code>Found a swap file by the name ...</code></h4><p><strong>原因</strong>：在上一次编辑时终端意外断开，或者有另一个终端正在同时编辑该文件，留下了 <code>.filename.swp</code> 隐藏临时文件。<br><strong>解决</strong>：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 确认无其他人编辑后，按 R (Recover) 恢复未保存内容，或按 D (Delete it) 直接删除交换文件</span></span><br><span class="line"><span class="comment"># 命令行清理：</span></span><br><span class="line"><span class="built_in">rm</span> -f .service.sh.swp</span><br></pre></td></tr></table></figure>
-
-<h4 id="2-安全高效删除超大规模海量文件夹"><a href="#2-安全高效删除超大规模海量文件夹" class="headerlink" title="2. 安全高效删除超大规模海量文件夹"></a>2. 安全高效删除超大规模海量文件夹</h4><p>避免在含有上百万小文件的目录下直接执行 <code>rm -rf dir/</code>（容易造成系统 inode 锁死与假死），推荐使用 <code>rsync</code> 快速清空：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 创建空目录</span></span><br><span class="line"><span class="built_in">mkdir</span> /tmp/empty_dir</span><br><span class="line"><span class="comment"># 使用 rsync 清空目标目录</span></span><br><span class="line">rsync --delete-before -a -H -v --force /tmp/empty_dir/ /data/target_dir/</span><br><span class="line"><span class="built_in">rm</span> -rf /data/target_dir/</span><br></pre></td></tr></table></figure>
-
+          <p class="post-auto-excerpt">当线上监控突然报警、服务吞吐暴跌、系统响应延迟飙升时，能够沉着冷静地在 Linux 终端通过标准命令工具链快速定位 CPU 负载瓶颈、内存泄漏根因及幽灵进程物理路径，是资深 SRE 工程师与高级架构师的核心看家本领。本文结合实战场景，全景总结 Linux 性能排障方法论。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2024/11/18/Linux%20%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E6%80%A7%E8%83%BD%E8%AF%8A%E6%96%AD%E4%B8%8E%E6%95%85%E9%9A%9C%E5%AE%9A%E4%BD%8D%EF%BC%9ACPU%E3%80%81%E5%86%85%E5%AD%98%E4%B8%8E%E8%BF%9B%E7%A8%8B%E6%BA%AF%E6%BA%90%E5%AE%9E%E6%88%98/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -713,6 +751,21 @@
       <span class="waline-pageview-count" data-path="/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>655</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>2 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -722,34 +775,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在应对高度动态的 JSON 文档结构、物联网（IoT）时序采集、非结构化业务事件存储等场景时，<strong>MongoDB</strong> 作为领先的 NoSQL 文档型数据库，展现出了极高的伸缩性与开发灵活性。本文系统梳理 MongoDB 容器化部署、生产级基于角色访问控制（RBAC）权限划分，以及解决“客户端连接无法查询数据”的避坑实战。</p>
-<hr>
-<h3 id="一、-Docker-生产环境容器化部署"><a href="#一、-Docker-生产环境容器化部署" class="headerlink" title="一、 Docker 生产环境容器化部署"></a>一、 Docker 生产环境容器化部署</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 查找并拉取官方镜像</span></span><br><span class="line">docker pull mongo:6.0</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 启动带认证 (auth) 的 MongoDB 容器</span></span><br><span class="line">docker run -d   --name mongo-prod   --restart always   -p 27017:27017   -v /data/mongo/data:/data/db   -v /data/mongo/config:/data/configdb   -e MONGO_INITDB_ROOT_USERNAME=admin   -e MONGO_INITDB_ROOT_PASSWORD=Root@Mongo_2024!   mongo:6.0 --auth</span><br></pre></td></tr></table></figure>
-
-<blockquote>
-<p><strong>架构参数要点</strong>：<br>生产环境启动必须追加 <code>--auth</code> 参数，强制要求所有连接发起身份鉴权，杜绝勒索病毒扫描并清空数据库（公网裸奔高危）。</p>
-</blockquote>
-<hr>
-<h3 id="二、-MongoDB-RBAC-角色模型与生产避坑：用户权限不足排查"><a href="#二、-MongoDB-RBAC-角色模型与生产避坑：用户权限不足排查" class="headerlink" title="二、 MongoDB RBAC 角色模型与生产避坑：用户权限不足排查"></a>二、 MongoDB RBAC 角色模型与生产避坑：用户权限不足排查</h3><h4 id="1-典型故障表现"><a href="#1-典型故障表现" class="headerlink" title="1. 典型故障表现"></a>1. 典型故障表现</h4><p>业务端使用 Spring Data 连接 MongoDB，报错 <code>Command failed with error 13 (Unauthorized): not authorized on dbname to execute command</code>，或者客户端虽然连上了数据库，但读取不到任何集合数据。</p>
-<h4 id="2-根因剖析：认证库与权限角色未绑定"><a href="#2-根因剖析：认证库与权限角色未绑定" class="headerlink" title="2. 根因剖析：认证库与权限角色未绑定"></a>2. 根因剖析：认证库与权限角色未绑定</h4><p>MongoDB 的鉴权体系遵循严格的库级角色控制：</p>
-<ul>
-<li>很多开发者在 <code>admin</code> 库创建了用户，但在业务库执行查询时该用户没有任何访问权限；</li>
-<li>或者给用户分配了只读 <code>read</code> 权限，业务服务需要执行写操作或建立索引时报错退出。</li>
-</ul>
-<h4 id="3-生产标准解决方案：创建带-readWrite-角色的专用业务用户"><a href="#3-生产标准解决方案：创建带-readWrite-角色的专用业务用户" class="headerlink" title="3. 生产标准解决方案：创建带 readWrite 角色的专用业务用户"></a>3. 生产标准解决方案：创建带 <code>readWrite</code> 角色的专用业务用户</h4><p>进入 MongoDB 容器交互终端：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker <span class="built_in">exec</span> -it mongo-prod mongosh</span><br></pre></td></tr></table></figure>
-
-<p>在管理控制台中执行：</p>
-<figure class="highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 切换至 admin 库认证管理员身份</span></span><br><span class="line">use admin;</span><br><span class="line">db.<span class="title function_">auth</span>(<span class="string">&quot;admin&quot;</span>, <span class="string">&quot;Root@Mongo_2024!&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 切换至业务数据库 (例如 ponecd)</span></span><br><span class="line">use ponecd;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 为业务库创建专用的读写 (readWrite) 账号</span></span><br><span class="line">db.<span class="title function_">createUser</span>(&#123;</span><br><span class="line">  <span class="attr">user</span>: <span class="string">&quot;mongodb_app&quot;</span>,</span><br><span class="line">  <span class="attr">pwd</span>: <span class="string">&quot;App@MongoPassword2024!&quot;</span>,</span><br><span class="line">  <span class="attr">roles</span>: [</span><br><span class="line">    &#123; <span class="attr">role</span>: <span class="string">&quot;readWrite&quot;</span>, <span class="attr">db</span>: <span class="string">&quot;ponecd&quot;</span> &#125;</span><br><span class="line">  ]</span><br><span class="line">&#125;);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 验证权限</span></span><br><span class="line">db.<span class="title function_">auth</span>(<span class="string">&quot;mongodb_app&quot;</span>, <span class="string">&quot;App@MongoPassword2024!&quot;</span>);</span><br><span class="line">show collections;</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="三、-Spring-Boot-Spring-Data-MongoDB-整合连接配置"><a href="#三、-Spring-Boot-Spring-Data-MongoDB-整合连接配置" class="headerlink" title="三、 Spring Boot Spring Data MongoDB 整合连接配置"></a>三、 Spring Boot Spring Data MongoDB 整合连接配置</h3><p>在微服务 <code>application.yml</code> 中，规范的带有认证库（<code>authSource</code>）的 URI 配置如下：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">data:</span></span><br><span class="line">    <span class="attr">mongodb:</span></span><br><span class="line">      <span class="comment"># 格式: mongodb://用户名:密码@主机IP:端口/业务数据库?authSource=认证库</span></span><br><span class="line">      <span class="attr">uri:</span> <span class="string">mongodb://mongodb_app:App%40MongoPassword2024%21@192.168.10.50:27017/ponecd?authSource=ponecd</span></span><br></pre></td></tr></table></figure>
-
-<blockquote>
-<p><strong>注意</strong>：若密码中包含特殊字符（如 <code>@</code>、<code>!</code>、<code>:</code>），在 URI 中必须经过 URL Encode 编码（例如 <code>@</code> 转为 <code>%40</code>，<code>!</code> 转为 <code>%21</code>），否则会导致 Spring Boot 无法正确切分用户名密码引发解析崩溃。</p>
-</blockquote>
-
+          <p class="post-auto-excerpt">在应对高度动态的 JSON 文档结构、物联网（IoT）时序采集、非结构化业务事件存储等场景时，MongoDB 作为领先的 NoSQL 文档型数据库，展现出了极高的伸缩性与开发灵活性。本文系统梳理 MongoDB 容器化部署、生产级基于角色访问控制（RBAC）权限划分…</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -850,6 +884,21 @@
       <span class="waline-pageview-count" data-path="/2024/05/16/%E6%95%85%E4%BA%8B%E7%9A%84%E5%BC%80%E5%A7%8B%EF%BC%9A%E9%82%A3%E4%B8%80%E6%8A%B9%E4%B8%8D%E7%BB%8F%E6%84%8F%E7%9A%84%E5%85%89%E8%8A%92/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>523</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>2 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -859,17 +908,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <blockquote>
-<p>男主：嵆鹦 1987年 射手座<br>女主：雾谙 1993年 白羊座  </p>
-</blockquote>
-<p>故事的开始，嵆鹦11月份刚提的新车，凯迪拉克哦，帅的一批的那款。他同事前段时间也是刚提的新车，本田思域也是帅的一批。</p>
-<p>本田还是可以搞什么座谈会，邀请车主去，去就能领取200块。正在还房贷的同事，那是很是乐意。好巧不巧，那晚项目出bug，要加班，转头把消息给我看：啥也别说了，行驶证给我，一人一百，还有一顿免费的快餐，开心的一批。</p>
-<p>吃过快餐，座谈会开始了，期间一直是录像的（后来故事的女主告诉的，那时故事的男主脑子里只有那100块，根本不在乎所谓的座谈会）。座谈会的期间，思域车主们抱怨着什么定金问题，销售的一些混蛋行为。去的车主就一个女司机（女主），开始时也是都是比较温柔，后来就畅所欲言。我来之前同事说尽量就往好的说了，说完拿钱就走。开始时我就胡扯的，我也不是思域车主，半真半假的附和着。</p>
-<p>慢慢开始注意到对面坐着的女生，有点吸引到我了（不说惊艳，肯定是很好看啊），所以当时也没觉得煎熬，就是大家在那里扯皮嘛。</p>
-<p>会议要结束了，大家都在往外走。突然冲出来一个男人，说都是车友加个微信吧，当然是对全场唯一的女生说的。我当时也不知道咋了，来了一句：“一起加一个吧！”——当然，嵆鹦也只加了女主。</p>
-<p>回去以后就微信聊了两句，就各自洗洗睡了。</p>
-<p>人生很多美好的相遇，往往就始于这样一场啼笑皆非、阴差阳错的偶然。就像冰冷的代码与严谨的架构之外，生活总会适时地递给你一颗糖，甜而不腻，恰到好处。</p>
-
+          <p class="post-auto-excerpt">男主：嵆鹦 1987年 射手座 女主：雾谙 1993年 白羊座 故事的开始，嵆鹦11月份刚提的新车，凯迪拉克哦，帅的一批的那款。他同事前段时间也是刚提的新车，本田思域也是帅的一批。 本田还是可以搞什么座谈会，邀请车主去，去就能领取200块。正在还房贷的同事，那是很是乐意。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2024/05/16/%E6%95%85%E4%BA%8B%E7%9A%84%E5%BC%80%E5%A7%8B%EF%BC%9A%E9%82%A3%E4%B8%80%E6%8A%B9%E4%B8%8D%E7%BB%8F%E6%84%8F%E7%9A%84%E5%85%89%E8%8A%92/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -970,6 +1017,21 @@
       <span class="waline-pageview-count" data-path="/2024/03/12/Docker%20Compose%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%A4%9A%E6%9C%8D%E5%8A%A1%E7%BC%96%E6%8E%92%EF%BC%9AMySQL%E3%80%81Redis%20%E4%B8%8E%20Portainer%20%E5%8F%AF%E8%A7%86%E5%8C%96%E8%BF%90%E7%BB%B4%E5%AE%9E%E8%B7%B5/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>732</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>2 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -979,31 +1041,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在真实企业级中小型系统或微服务开发测试环境中，手动逐个执行 <code>docker run</code> 维护多个服务不仅繁琐脆弱，更难以进行基础设施即代码（IaC）的版本化追溯。<strong>Docker Compose</strong> 允许开发与运维人员通过单一的 YAML 规范声明一组互相关联的容器，统一规划服务网络、环境变量、持久化卷与启动依赖关系。</p>
-<hr>
-<h3 id="一、-生产级多服务编排全景架构设计"><a href="#一、-生产级多服务编排全景架构设计" class="headerlink" title="一、 生产级多服务编排全景架构设计"></a>一、 生产级多服务编排全景架构设计</h3><p>本套编排方案整合了企业开发最常用的三剑客：</p>
-<ol>
-<li><strong>MySQL 5.7 &#x2F; 8.0</strong>：关系数据库，外挂数据目录与自定义初始化 <code>my.cnf</code>；</li>
-<li><strong>Redis 6.x</strong>：带密码保护的高速缓存，外挂数据持久化卷；</li>
-<li><strong>Portainer CE</strong>：Docker 容器图形化管理控制台，直接挂载宿主机 Docker Socket 实现全局监控。</li>
-</ol>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">graph TD</span><br><span class="line">    Compose[Docker Compose 编排控制器] --&gt; Net[自定义桥接网络 app-bridge]</span><br><span class="line">    Net --&gt; Mysql[MySQL 5.7 服务: 3306]</span><br><span class="line">    Net --&gt; Redis[Redis 6.2 缓存: 6379]</span><br><span class="line">    Net --&gt; Portainer[Portainer 运维控制台: 9000]</span><br><span class="line">    Mysql --&gt; Vol1[(宿主机数据卷 /data/mysql)]</span><br><span class="line">    Redis --&gt; Vol2[(宿主机数据卷 /data/redis)]</span><br><span class="line">    Portainer --&gt; Sock[/var/run/docker.sock]</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="二、-标准化-docker-compose-yml-配置文件"><a href="#二、-标准化-docker-compose-yml-配置文件" class="headerlink" title="二、 标准化 docker-compose.yml 配置文件"></a>二、 标准化 <code>docker-compose.yml</code> 配置文件</h3><p>在 <code>/data/infra</code> 目录下创建 <code>docker-compose.yml</code>：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">version:</span> <span class="string">&#x27;3.8&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">networks:</span></span><br><span class="line">  <span class="attr">app-bridge:</span></span><br><span class="line">    <span class="attr">driver:</span> <span class="string">bridge</span></span><br><span class="line"></span><br><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="comment"># 1. MySQL 数据库服务</span></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="attr">mysql:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">mysql:5.7</span></span><br><span class="line">    <span class="attr">container_name:</span> <span class="string">mysql-prod</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">always</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="attr">MYSQL_ROOT_PASSWORD:</span> <span class="string">&quot;Prod@MySQL_Pass_2024!&quot;</span></span><br><span class="line">      <span class="attr">TZ:</span> <span class="string">Asia/Shanghai</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;3306:3306&quot;</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/mysql/data:/var/lib/mysql</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/mysql/conf:/etc/mysql/conf.d</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/mysql/logs:/var/log/mysql</span></span><br><span class="line">    <span class="attr">command:</span> [</span><br><span class="line">      <span class="string">&quot;--character-set-server=utf8mb4&quot;</span>,</span><br><span class="line">      <span class="string">&quot;--collation-server=utf8mb4_unicode_ci&quot;</span>,</span><br><span class="line">      <span class="string">&quot;--default-time-zone=+08:00&quot;</span>,</span><br><span class="line">      <span class="string">&quot;--max_connections=1000&quot;</span></span><br><span class="line">    ]</span><br><span class="line">    <span class="attr">networks:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">app-bridge</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="comment"># 2. Redis 缓存服务</span></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="attr">redis:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">redis:6.2-alpine</span></span><br><span class="line">    <span class="attr">container_name:</span> <span class="string">redis-prod</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">always</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;6379:6379&quot;</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/redis/data:/data</span></span><br><span class="line">    <span class="attr">command:</span> <span class="string">redis-server</span> <span class="string">--requirepass</span> <span class="string">&quot;Prod@Redis_Pass_2024!&quot;</span> <span class="string">--appendonly</span> <span class="literal">yes</span></span><br><span class="line">    <span class="attr">networks:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">app-bridge</span></span><br><span class="line"></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="comment"># 3. Portainer 可视化管理面板</span></span><br><span class="line">  <span class="comment"># -------------------------------------------------------------</span></span><br><span class="line">  <span class="attr">portainer:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">portainer/portainer-ce:latest</span></span><br><span class="line">    <span class="attr">container_name:</span> <span class="string">portainer-dashboard</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">always</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&quot;9000:9000&quot;</span></span><br><span class="line">    <span class="attr">volumes:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/var/run/docker.sock:/var/run/docker.sock</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">/data/portainer/data:/data</span></span><br><span class="line">    <span class="attr">networks:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">app-bridge</span></span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="三、-MySQL-容器化安装与远程连接实操验证"><a href="#三、-MySQL-容器化安装与远程连接实操验证" class="headerlink" title="三、 MySQL 容器化安装与远程连接实操验证"></a>三、 MySQL 容器化安装与远程连接实操验证</h3><p>以下记录在 Linux 环境下通过容器部署 MySQL 并完成远程连通性校验的完整过程：</p>
-<h4 id="1-检索与拉取-MySQL-官方镜像"><a href="#1-检索与拉取-MySQL-官方镜像" class="headerlink" title="1. 检索与拉取 MySQL 官方镜像"></a>1. 检索与拉取 MySQL 官方镜像</h4><p><img src="/images/posts/docker-mysql-01.png" alt="搜索MySQL镜像"><br><img src="/images/posts/docker-mysql-02.png" alt="拉取镜像过程"></p>
-<h4 id="2-创建并启动-MySQL-容器"><a href="#2-创建并启动-MySQL-容器" class="headerlink" title="2. 创建并启动 MySQL 容器"></a>2. 创建并启动 MySQL 容器</h4><p><img src="/images/posts/docker-mysql-03.png" alt="启动MySQL容器"><br><img src="/images/posts/docker-mysql-04.png" alt="检查容器运行状态"></p>
-<h4 id="3-进入容器内部验证与密码策略设置"><a href="#3-进入容器内部验证与密码策略设置" class="headerlink" title="3. 进入容器内部验证与密码策略设置"></a>3. 进入容器内部验证与密码策略设置</h4><p><img src="/images/posts/docker-mysql-05.png" alt="容器内登录与授权"></p>
-<h4 id="4-Navicat-客户端远程连接成功"><a href="#4-Navicat-客户端远程连接成功" class="headerlink" title="4. Navicat 客户端远程连接成功"></a>4. Navicat 客户端远程连接成功</h4><p><img src="/images/posts/docker-mysql-06.png" alt="Navicat连接验证成功"></p>
-<hr>
-<h3 id="四、-Docker-Compose-生产运维核心命令"><a href="#四、-Docker-Compose-生产运维核心命令" class="headerlink" title="四、 Docker Compose 生产运维核心命令"></a>四、 Docker Compose 生产运维核心命令</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 后台静默启动编排的所有服务</span></span><br><span class="line">docker compose up -d</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 检查多服务实时运行状态</span></span><br><span class="line">docker compose ps</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 聚合查看所有服务的最新日志</span></span><br><span class="line">docker compose logs -f --<span class="built_in">tail</span>=100</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 单独重启某个服务 (如仅重启 redis)</span></span><br><span class="line">docker compose restart redis</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 安全停止并清理网络容器</span></span><br><span class="line">docker compose down</span><br></pre></td></tr></table></figure>
-
-<p>访问 <code>http://&lt;SERVER_IP&gt;:9000</code> 即可直接在 Portainer 可视化界面中一键查看各容器的 CPU、内存负载与网络吞吐，运维体验达到现代化水准。</p>
-
+          <p class="post-auto-excerpt">在真实企业级中小型系统或微服务开发测试环境中，手动逐个执行 docker run 维护多个服务不仅繁琐脆弱，更难以进行基础设施即代码（IaC）的版本化追溯。Docker Compose 允许开发与运维人员通过单一的 YAML 规范声明一组互相关联的容器，统一规划服务网络、环境变量、持久化卷与启动依赖关系。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2024/03/12/Docker%20Compose%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%A4%9A%E6%9C%8D%E5%8A%A1%E7%BC%96%E6%8E%92%EF%BC%9AMySQL%E3%80%81Redis%20%E4%B8%8E%20Portainer%20%E5%8F%AF%E8%A7%86%E5%8C%96%E8%BF%90%E7%BB%B4%E5%AE%9E%E8%B7%B5/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -1104,6 +1150,21 @@
       <span class="waline-pageview-count" data-path="/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>869</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -1113,44 +1174,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在现代化微服务与大数据体系中，<strong>Elasticsearch (ES)</strong> 作为分布式搜索与分析引擎的核心标杆，广泛应用于站内全文检索、商品多维度过滤、海量日志汇聚（ELK&#x2F;EFK 架构）等关键业务场景。本文基于 Docker 容器化技术，详细记录单节点 Elasticsearch 7.7.0 的标准化部署、堆内存控制、elasticsearch-head 插件跨域排障以及 IK 中文分词器的集成实战。</p>
-<hr>
-<h3 id="一、-操作系统内核参数调优-vm-max-map-count"><a href="#一、-操作系统内核参数调优-vm-max-map-count" class="headerlink" title="一、 操作系统内核参数调优 (vm.max_map_count)"></a>一、 操作系统内核参数调优 (<code>vm.max_map_count</code>)</h3><p>Elasticsearch 底层严重依赖 Lucene 进行倒排索引的高效读写，需要使用大量的内存映射区域（mmap counts）。若未调整该系统参数，ES 启动时会抛出 <code>max virtual memory areas vm.max_map_count [65530] is too low, increase to at least [262144]</code> 并异常退出。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 临时调高内核映射数</span></span><br><span class="line"><span class="built_in">sudo</span> sysctl -w vm.max_map_count=262144</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 持久化写入系统配置 /etc/sysctl.conf</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;vm.max_map_count=262144&quot;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> -a /etc/sysctl.conf</span><br><span class="line"><span class="built_in">sudo</span> sysctl -p</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="二、-容器化部署单节点-Elasticsearch"><a href="#二、-容器化部署单节点-Elasticsearch" class="headerlink" title="二、 容器化部署单节点 Elasticsearch"></a>二、 容器化部署单节点 Elasticsearch</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 拉取指定稳定版镜像</span></span><br><span class="line">docker pull elasticsearch:7.7.0</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 启动单节点容器并精确限定堆内存 (512M)</span></span><br><span class="line">docker run -d   --name elasticsearch   --restart always   -p 9200:9200   -p 9300:9300   -e <span class="string">&quot;discovery.type=single-node&quot;</span>   -e ES_JAVA_OPTS=<span class="string">&quot;-Xms512m -Xmx512m&quot;</span>   elasticsearch:7.7.0</span><br></pre></td></tr></table></figure>
-
-<blockquote>
-<p><strong>参数说明</strong>：</p>
-<ul>
-<li><code>-p 9200:9200</code>：HTTP RESTful API 通信端口；</li>
-<li><code>-p 9300:9300</code>：ES 节点间传输（Transport）通信端口；</li>
-<li><code>-e ES_JAVA_OPTS=&quot;-Xms512m -Xmx512m&quot;</code>：严格锁定 JVM 最小与最大堆内存，防止因堆内存无限制增长导致宿主机触发 OOM Killer 强杀容器。</li>
-</ul>
-</blockquote>
-<p>浏览器访问 <code>http://&lt;SERVER_IP&gt;:9200</code>，返回集群版本与 JSON 信息即表示服务健康启动。</p>
-<hr>
-<h3 id="三、-elasticsearch-head-可视化工具部署与跨域（CORS）排障"><a href="#三、-elasticsearch-head-可视化工具部署与跨域（CORS）排障" class="headerlink" title="三、 elasticsearch-head 可视化工具部署与跨域（CORS）排障"></a>三、 elasticsearch-head 可视化工具部署与跨域（CORS）排障</h3><h4 id="1-启动-Head-插件容器"><a href="#1-启动-Head-插件容器" class="headerlink" title="1. 启动 Head 插件容器"></a>1. 启动 Head 插件容器</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker run -d --name elasticsearch-head -p 9100:9100 mobz/elasticsearch-head:5</span><br></pre></td></tr></table></figure>
-
-<h4 id="2-解决-9100-连接-9200-跨域被拒问题"><a href="#2-解决-9100-连接-9200-跨域被拒问题" class="headerlink" title="2. 解决 9100 连接 9200 跨域被拒问题"></a>2. 解决 9100 连接 9200 跨域被拒问题</h4><p>进入 ES 容器修改 <code>elasticsearch.yml</code>：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">docker <span class="built_in">exec</span> -it elasticsearch /bin/bash</span><br><span class="line">vi config/elasticsearch.yml</span><br></pre></td></tr></table></figure>
-<p>在末尾添加 CORS 放行配置：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">http.cors.enabled:</span> <span class="literal">true</span></span><br><span class="line"><span class="attr">http.cors.allow-origin:</span> <span class="string">&quot;*&quot;</span></span><br></pre></td></tr></table></figure>
-<p>退出容器并重启 ES：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">exit</span></span><br><span class="line">docker restart elasticsearch</span><br></pre></td></tr></table></figure>
-
-<h4 id="3-解决-Head-插件提交查询时报-406-Not-Acceptable-错误"><a href="#3-解决-Head-插件提交查询时报-406-Not-Acceptable-错误" class="headerlink" title="3. 解决 Head 插件提交查询时报 406 Not Acceptable 错误"></a>3. 解决 Head 插件提交查询时报 406 Not Acceptable 错误</h4><p><strong>故障原因</strong>：新版 ES 要求严格的 <code>Content-Type: application/json</code> 请求头，而老版 head 默认使用了 <code>application/x-www-form-urlencoded</code>。<br><strong>修复方案</strong>：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 将容器内的 vendor.js 复制到宿主机并修改</span></span><br><span class="line">docker <span class="built_in">cp</span> elasticsearch-head:/usr/src/app/_site/vendor.js /tmp/</span><br><span class="line">sed -i <span class="string">&#x27;s/application\/x-www-form-urlencoded/application\/json;charset=UTF-8/g&#x27;</span> /tmp/vendor.js</span><br><span class="line"><span class="comment"># 拷回容器并重启 head</span></span><br><span class="line">docker <span class="built_in">cp</span> /tmp/vendor.js elasticsearch-head:/usr/src/app/_site/vendor.js</span><br><span class="line">docker restart elasticsearch-head</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="四、-集成-IK-中文分词器插件"><a href="#四、-集成-IK-中文分词器插件" class="headerlink" title="四、 集成 IK 中文分词器插件"></a>四、 集成 IK 中文分词器插件</h3><p>默认的 Standard 分词器对中文是单字切分，无法满足中文业务搜索语义。必须集成 IK 中文分词器（提供 <code>ik_smart</code> 粗粒度切分与 <code>ik_max_word</code> 细粒度切分）。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 下载对应 7.7.0 版本的 IK 分词器 zip 包并拷贝到容器</span></span><br><span class="line">wget https://github.com/medcl/elasticsearch-analysis-ik/releases/download/v7.7.0/elasticsearch-analysis-ik-7.7.0.zip</span><br><span class="line">docker <span class="built_in">cp</span> elasticsearch-analysis-ik-7.7.0.zip elasticsearch:/usr/share/elasticsearch/plugins/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 进入容器创建目录并解压</span></span><br><span class="line">docker <span class="built_in">exec</span> -it elasticsearch /bin/bash</span><br><span class="line"><span class="built_in">mkdir</span> -p /usr/share/elasticsearch/plugins/ik</span><br><span class="line"><span class="built_in">mv</span> /usr/share/elasticsearch/plugins/elasticsearch-analysis-ik-7.7.0.zip /usr/share/elasticsearch/plugins/ik/</span><br><span class="line"><span class="built_in">cd</span> /usr/share/elasticsearch/plugins/ik</span><br><span class="line">unzip elasticsearch-analysis-ik-7.7.0.zip</span><br><span class="line"><span class="built_in">rm</span> -f elasticsearch-analysis-ik-7.7.0.zip</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 退出并重启 ES 容器</span></span><br><span class="line"><span class="built_in">exit</span></span><br><span class="line">docker restart elasticsearch</span><br></pre></td></tr></table></figure>
-
-<h4 id="4-分词效果验证"><a href="#4-分词效果验证" class="headerlink" title="4. 分词效果验证"></a>4. 分词效果验证</h4><p>使用 HTTP POST 请求 <code>http://&lt;SERVER_IP&gt;:9200/_analyze</code>：</p>
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;analyzer&quot;</span><span class="punctuation">:</span> <span class="string">&quot;ik_max_word&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;text&quot;</span><span class="punctuation">:</span> <span class="string">&quot;高级软件架构师与运维工程师技术演进&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<p>输出包含准确的中文分词结果（“高级”、“软件”、“架构师”、“运维”、“工程师”），集成圆满成功。</p>
-
+          <p class="post-auto-excerpt">在现代化微服务与大数据体系中，Elasticsearch (ES) 作为分布式搜索与分析引擎的核心标杆，广泛应用于站内全文检索、商品多维度过滤、海量日志汇聚（ELK&amp;#x2F;EFK 架构）等关键业务场景。本文基于 Docker 容器化技术，详细记录单节点 Elasticsearch 7.7.</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -1251,6 +1283,21 @@
       <span class="waline-pageview-count" data-path="/2023/11/20/Docker%20%E7%94%9F%E4%BA%A7%E5%9F%BA%E5%87%86%E5%AE%9E%E6%88%98%EF%BC%9AUbuntu%20%E5%AE%89%E8%A3%85%E3%80%81%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E6%BA%90%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%B9%E5%99%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B2%BB%E7%90%86/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>717</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>2 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -1260,26 +1307,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>作为现代云原生与微服务架构的运行底座，Docker 彻底改变了软件交付与运维方式。统一的容器镜像封装了操作系统依赖、运行时环境与应用程序代码，实现了“一次构建，到处运行”。本文深入梳理在 Ubuntu 系统中安装配置生产级 Docker CE 引擎、调优镜像仓库、镜像标记与容器生命周期治理。</p>
-<hr>
-<h3 id="一、-Ubuntu-生产级安装-Docker-CE-官方全流程"><a href="#一、-Ubuntu-生产级安装-Docker-CE-官方全流程" class="headerlink" title="一、 Ubuntu 生产级安装 Docker CE 官方全流程"></a>一、 Ubuntu 生产级安装 Docker CE 官方全流程</h3><p>切忌直接使用 <code>apt install docker.io</code>（该包通常较旧）。推荐配置官方 Docker APT 仓库：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 卸载旧版本残留</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get remove docker docker-engine docker.io containerd runc</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 安装必要的基础依赖证书工具</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get update</span><br><span class="line"><span class="built_in">sudo</span> apt-get install -y apt-transport-https ca-certificates curl gnupg lsb-release</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 添加 Docker 官方 GPG 证书公钥</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">mkdir</span> -p /etc/apt/keyrings</span><br><span class="line">curl -fsSL https://download.docker.com/linux/ubuntu/gpg | <span class="built_in">sudo</span> gpg --dearmor -o /etc/apt/keyrings/docker.gpg</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 配置稳定版 APT 源</span></span><br><span class="line"><span class="built_in">echo</span>   <span class="string">&quot;deb [arch=<span class="subst">$(dpkg --print-architecture)</span> signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu   <span class="subst">$(lsb_release -cs)</span> stable&quot;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/apt/sources.list.d/docker.list &gt; /dev/null</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 更新并安装 Docker CE、CLI 及 containerd 运行时</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get update</span><br><span class="line"><span class="built_in">sudo</span> apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 验证 Docker 引擎状态</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl status docker</span><br><span class="line">docker version</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="二、-生产配置优化：-etc-docker-daemon-json"><a href="#二、-生产配置优化：-etc-docker-daemon-json" class="headerlink" title="二、 生产配置优化：/etc/docker/daemon.json"></a>二、 生产配置优化：<code>/etc/docker/daemon.json</code></h3><p>生产环境下必须对 Docker 守护进程进行日志上限限制与国内镜像加速优化，防止单个容器日志无限制膨胀打爆宿主机磁盘。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">mkdir</span> -p /etc/docker</span><br><span class="line"><span class="built_in">sudo</span> vim /etc/docker/daemon.json</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;registry-mirrors&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="string">&quot;https://dockerproxy.com&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="string">&quot;https://mirror.baidubce.com&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="string">&quot;https://hub-mirror.c.163.com&quot;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;log-driver&quot;</span><span class="punctuation">:</span> <span class="string">&quot;json-file&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;log-opts&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;max-size&quot;</span><span class="punctuation">:</span> <span class="string">&quot;100m&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;max-file&quot;</span><span class="punctuation">:</span> <span class="string">&quot;3&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;storage-driver&quot;</span><span class="punctuation">:</span> <span class="string">&quot;overlay2&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;exec-opts&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;native.cgroupdriver=systemd&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;data-root&quot;</span><span class="punctuation">:</span> <span class="string">&quot;/data/docker&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 重启 Docker 守护进程使配置生效</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl daemon-reload</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart docker</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="三、-镜像标准化管理与打标签规范"><a href="#三、-镜像标准化管理与打标签规范" class="headerlink" title="三、 镜像标准化管理与打标签规范"></a>三、 镜像标准化管理与打标签规范</h3><p>在企业私有镜像仓库（Harbor）或云厂商镜像服务流转中，规范的镜像命名与版本打标至关重要：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 格式规范: docker tag &lt;IMAGE_ID_或原名称&gt; &lt;仓库域名&gt;/&lt;命名空间&gt;/&lt;应用名&gt;:&lt;版本tag&gt;</span></span><br><span class="line">docker tag 6cae872dd710 registry.cn-hangzhou.aliyuncs.com/my-cloud/java:21-jre</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看确认打标结果</span></span><br><span class="line">docker images | grep my-cloud/java</span><br><span class="line"></span><br><span class="line"><span class="comment"># 推送到远程私有仓库</span></span><br><span class="line">docker push registry.cn-hangzhou.aliyuncs.com/my-cloud/java:21-jre</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="四、-容器生命周期治理核心命令速查"><a href="#四、-容器生命周期治理核心命令速查" class="headerlink" title="四、 容器生命周期治理核心命令速查"></a>四、 容器生命周期治理核心命令速查</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 运行并映射端口，配置时区与自动重启</span></span><br><span class="line">docker run -d   --name web-tomcat   --restart always   -p 8080:8080   -e TZ=Asia/Shanghai   -v /data/tomcat/webapps:/usr/local/tomcat/webapps   tomcat:9.0-jdk11</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 交互式进入容器内部终端排查</span></span><br><span class="line">docker <span class="built_in">exec</span> -it web-tomcat /bin/bash</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 查看容器实时资源开销 (CPU/内存/网络IO)</span></span><br><span class="line">docker stats web-tomcat</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 实时追踪容器控制台日志 (最新200行)</span></span><br><span class="line">docker logs -f --<span class="built_in">tail</span>=200 web-tomcat</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 停止并安全清理未使用的废弃容器与镜像</span></span><br><span class="line">docker stop web-tomcat &amp;&amp; docker <span class="built_in">rm</span> web-tomcat</span><br><span class="line">docker system prune -f</span><br></pre></td></tr></table></figure>
-
+          <p class="post-auto-excerpt">作为现代云原生与微服务架构的运行底座，Docker 彻底改变了软件交付与运维方式。统一的容器镜像封装了操作系统依赖、运行时环境与应用程序代码，实现了“一次构建，到处运行”。本文深入梳理在 Ubuntu 系统中安装配置生产级 Docker CE 引擎、调优镜像仓库、镜像标记与容器生命周期治理。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2023/11/20/Docker%20%E7%94%9F%E4%BA%A7%E5%9F%BA%E5%87%86%E5%AE%9E%E6%88%98%EF%BC%9AUbuntu%20%E5%AE%89%E8%A3%85%E3%80%81%E9%95%9C%E5%83%8F%E5%8A%A0%E9%80%9F%E6%BA%90%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%AE%B9%E5%99%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E6%B2%BB%E7%90%86/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -1380,6 +1416,21 @@
       <span class="waline-pageview-count" data-path="/2023/10/25/%E4%BA%91%E5%8E%9F%E7%94%9F%E4%B8%BB%E6%9C%BA%E5%AE%89%E5%85%A8%E5%8A%A0%E5%9B%BA%EF%BC%9AUbuntu%20%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%20SSH%20%E6%9D%83%E9%99%90%E3%80%81Root%20%E7%99%BB%E5%BD%95%E4%B8%8E%E5%AF%86%E9%92%A5%E6%B2%BB%E7%90%86/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>757</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -1389,40 +1440,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在腾讯云、阿里云或自建 VMware 虚拟机采购 Ubuntu 服务器时，首要面临的往往是初始访问权限的治理。腾讯云等厂商出于安全合规默认仅提供 <code>ubuntu</code> 低权限账号登录，禁止 Root 直连；而在研发管理过程中，如何既保证系统权限受控，又能实现高效免密运维，是高级运维工程师的重要基线。</p>
-<hr>
-<h3 id="一、-云主机默认权限与-Root-登录机制差异"><a href="#一、-云主机默认权限与-Root-登录机制差异" class="headerlink" title="一、 云主机默认权限与 Root 登录机制差异"></a>一、 云主机默认权限与 Root 登录机制差异</h3><p>不同云厂商对操作系统镜像的初始权限设计不同：</p>
-<ul>
-<li><strong>阿里云 &#x2F; 实体机私有云</strong>：通常在初始化实例时直接要求设定 root 密码，默认放行 root 远程 SSH。</li>
-<li><strong>腾讯云 &#x2F; AWS</strong>：出于安全防护（防止针对 22 端口与 root 账号的公网暴破），默认分配无初始密码的低权限账户（如 <code>ubuntu</code> &#x2F; <code>ec2-user</code>），必须使用 SSH Key 密钥登录后通过 <code>sudo su</code> 提权。</li>
-</ul>
-<hr>
-<h3 id="二、-腾讯云-Ubuntu-切换为-Root-远程密码登录的标准配置"><a href="#二、-腾讯云-Ubuntu-切换为-Root-远程密码登录的标准配置" class="headerlink" title="二、 腾讯云 Ubuntu 切换为 Root 远程密码登录的标准配置"></a>二、 腾讯云 Ubuntu 切换为 Root 远程密码登录的标准配置</h3><p>在特定内部开发测试集群中，若确需开启 root 密码直接登录，需遵循如下标准变更步骤：</p>
-<h4 id="1-为-Root-设置强密码"><a href="#1-为-Root-设置强密码" class="headerlink" title="1. 为 Root 设置强密码"></a>1. 为 Root 设置强密码</h4><p>登录默认的 <code>ubuntu</code> 账号，执行：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> passwd root</span><br><span class="line"><span class="comment"># 按照提示输入两次强密码 (大小写字母+数字+特殊字符，长度&gt;=12)</span></span><br></pre></td></tr></table></figure>
-
-<h4 id="2-修改-SSH-服务端核心配置-etc-ssh-sshd-config"><a href="#2-修改-SSH-服务端核心配置-etc-ssh-sshd-config" class="headerlink" title="2. 修改 SSH 服务端核心配置 /etc/ssh/sshd_config"></a>2. 修改 SSH 服务端核心配置 <code>/etc/ssh/sshd_config</code></h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> vim /etc/ssh/sshd_config</span><br></pre></td></tr></table></figure>
-<p>在文件中定位并修改以下关键指令：</p>
-<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 允许 Root 登录</span></span><br><span class="line">PermitRootLogin yes</span><br><span class="line"></span><br><span class="line"><span class="comment"># 允许基于密码的认证</span></span><br><span class="line">PasswordAuthentication yes</span><br></pre></td></tr></table></figure>
-
-<h4 id="3-重启-SSH-守护进程"><a href="#3-重启-SSH-守护进程" class="headerlink" title="3. 重启 SSH 守护进程"></a>3. 重启 SSH 守护进程</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Ubuntu 20.04 / 22.04 推荐使用 systemctl 管理</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl restart ssh</span><br><span class="line"><span class="comment"># 或使用经典 service</span></span><br><span class="line"><span class="built_in">sudo</span> service ssh restart</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="三、-虚拟机与本地开发环境-SSH-双向免密打通"><a href="#三、-虚拟机与本地开发环境-SSH-双向免密打通" class="headerlink" title="三、 虚拟机与本地开发环境 SSH 双向免密打通"></a>三、 虚拟机与本地开发环境 SSH 双向免密打通</h3><p>在搭建分布式 Hadoop &#x2F; K8s &#x2F; 微服务集群时，节点间频繁的文件传输（<code>scp</code>）和远程命令（<code>ssh</code>）需要建立免密互信通道。</p>
-<h4 id="1-生成高强度-RSA-密钥对"><a href="#1-生成高强度-RSA-密钥对" class="headerlink" title="1. 生成高强度 RSA 密钥对"></a>1. 生成高强度 RSA 密钥对</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh-keygen -t rsa -b 4096 -C <span class="string">&quot;devops-cluster@admin&quot;</span></span><br><span class="line"><span class="comment"># 一路回车，默认生成 ~/.ssh/id_rsa (私钥) 与 ~/.ssh/id_rsa.pub (公钥)</span></span><br></pre></td></tr></table></figure>
-
-<h4 id="2-将公钥快速同步至目标服务器"><a href="#2-将公钥快速同步至目标服务器" class="headerlink" title="2. 将公钥快速同步至目标服务器"></a>2. 将公钥快速同步至目标服务器</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 方案 1: 使用官方推荐的 ssh-copy-id (最安全便捷)</span></span><br><span class="line">ssh-copy-id -i ~/.ssh/id_rsa.pub root@192.168.10.60</span><br><span class="line"></span><br><span class="line"><span class="comment"># 方案 2: 手动写入</span></span><br><span class="line"><span class="built_in">cat</span> ~/.ssh/id_rsa.pub | ssh root@192.168.10.60 <span class="string">&quot;mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys&quot;</span></span><br></pre></td></tr></table></figure>
-
-<h4 id="3-验证连接"><a href="#3-验证连接" class="headerlink" title="3. 验证连接"></a>3. 验证连接</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ssh root@192.168.10.60 <span class="string">&quot;uptime&quot;</span></span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="四、-SRE-生产级安全加固规范"><a href="#四、-SRE-生产级安全加固规范" class="headerlink" title="四、 SRE 生产级安全加固规范"></a>四、 SRE 生产级安全加固规范</h3><p>在面向公网的生产服务器上，必须执行以下安全基线加固：</p>
-<ol>
-<li><strong>修改默认 22 端口</strong>：在 <code>/etc/ssh/sshd_config</code> 中将端口改为如 <code>Port 52222</code>，可直接规避公网 90% 以上的无差别扫描脚本。</li>
-<li><strong>彻底禁用密码认证</strong>：全面推行 SSH Key 认证体系，将 <code>PasswordAuthentication no</code> 写入配置，彻底杜绝字典密码暴力破解。</li>
-<li><strong>集成 Fail2ban 防火墙封禁</strong>：安装 <code>fail2ban</code> 服务，配置 10 分钟内连续 5 次 SSH 失败则通过 iptables 自动拉黑该 IP 24 小时。</li>
-</ol>
-
+          <p class="post-auto-excerpt">在腾讯云、阿里云或自建 VMware 虚拟机采购 Ubuntu 服务器时，首要面临的往往是初始访问权限的治理。腾讯云等厂商出于安全合规默认仅提供 ubuntu 低权限账号登录，禁止 Root 直连；而在研发管理过程中，如何既保证系统权限受控，又能实现高效免密运维，是高级运维工程师的重要基线。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2023/10/25/%E4%BA%91%E5%8E%9F%E7%94%9F%E4%B8%BB%E6%9C%BA%E5%AE%89%E5%85%A8%E5%8A%A0%E5%9B%BA%EF%BC%9AUbuntu%20%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%20SSH%20%E6%9D%83%E9%99%90%E3%80%81Root%20%E7%99%BB%E5%BD%95%E4%B8%8E%E5%AF%86%E9%92%A5%E6%B2%BB%E7%90%86/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -1523,6 +1549,21 @@
       <span class="waline-pageview-count" data-path="/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/"></span>
     </span>
   
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-word"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
 </div>
 
         </div>
@@ -1532,99 +1573,15 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>在企业级业务系统演进中，业务需求往往远超出常规的单表 CRUD。面对诸如按月连续日历报表补全、逗号分隔多对多查询、时区格式转化、海量数据定时分批归档等复杂挑战，具备深厚的 SQL 架构设计功底与调优经验是资深后端工程师的核心竞争力。本文精选生产实战中高频出现的复杂 SQL 解决方案。</p>
-<hr>
-<h3 id="一、-报表分析利器：动态生成当月每一天的连续日历序列"><a href="#一、-报表分析利器：动态生成当月每一天的连续日历序列" class="headerlink" title="一、 报表分析利器：动态生成当月每一天的连续日历序列"></a>一、 报表分析利器：动态生成当月每一天的连续日历序列</h3><h4 id="1-业务痛点"><a href="#1-业务痛点" class="headerlink" title="1. 业务痛点"></a>1. 业务痛点</h4><p>制作月度销售报表或每日打卡统计时，部分日期因为没有产生业务数据在 <code>GROUP BY date</code> 时会缺失记录，导致折线图断点。业务需要展示当月的每一天，即使无数据也以 0 填充。</p>
-<h4 id="2-纯-SQL-生成当月全部自然日"><a href="#2-纯-SQL-生成当月全部自然日" class="headerlink" title="2. 纯 SQL 生成当月全部自然日"></a>2. 纯 SQL 生成当月全部自然日</h4><p>利用 MySQL 系统内置字典表 <code>mysql.help_topic</code> 的自增 <code>help_topic_id</code>，配合 <code>date_add</code> 动态衍生序列：</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    DATE_ADD(DATE_ADD(LAST_DAY(CURDATE()), <span class="type">INTERVAL</span> <span class="number">1</span> <span class="keyword">DAY</span>), </span><br><span class="line">             <span class="type">INTERVAL</span> (<span class="built_in">CAST</span>(help_topic_id <span class="keyword">AS</span> SIGNED) <span class="operator">-</span> <span class="keyword">DAY</span>(LAST_DAY(CURDATE()))) <span class="keyword">DAY</span>) <span class="keyword">AS</span> day_date</span><br><span class="line"><span class="keyword">FROM</span> </span><br><span class="line">    mysql.help_topic</span><br><span class="line"><span class="keyword">WHERE</span> </span><br><span class="line">    help_topic_id <span class="operator">&lt;</span> <span class="keyword">DAY</span>(LAST_DAY(CURDATE()))</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> </span><br><span class="line">    day_date;</span><br></pre></td></tr></table></figure>
-
-<p>配合 <code>LEFT JOIN</code> 业务事实表与 <code>IFNULL(SUM(amount), 0)</code>，即可一次性输出完美的月度连续图表数据。</p>
-<hr>
-<h3 id="二、-深入剖析-FIND-IN-SET-函数与反模式治理"><a href="#二、-深入剖析-FIND-IN-SET-函数与反模式治理" class="headerlink" title="二、 深入剖析 FIND_IN_SET() 函数与反模式治理"></a>二、 深入剖析 <code>FIND_IN_SET()</code> 函数与反模式治理</h3><h4 id="1-语法与典型使用"><a href="#1-语法与典型使用" class="headerlink" title="1. 语法与典型使用"></a>1. 语法与典型使用</h4><p>在历史遗留系统中，经常看到将关联 ID 用逗号拼接存储（如用户角色表 <code>role_ids = &#39;1,3,5&#39;</code>）。</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span> <span class="keyword">FROM</span> sys_user <span class="keyword">WHERE</span> FIND_IN_SET(<span class="string">&#x27;3&#x27;</span>, role_ids);</span><br></pre></td></tr></table></figure>
-<ul>
-<li>参数 1：待查找的目标字符串（不能含逗号）。</li>
-<li>参数 2：逗号分隔的字符串列表。</li>
-</ul>
-<h4 id="2-架构师视角：FIND-IN-SET-vs-LIKE-vs-关系范式"><a href="#2-架构师视角：FIND-IN-SET-vs-LIKE-vs-关系范式" class="headerlink" title="2. 架构师视角：FIND_IN_SET vs LIKE vs 关系范式"></a>2. 架构师视角：<code>FIND_IN_SET</code> vs <code>LIKE</code> vs 关系范式</h4><table>
-<thead>
-<tr>
-<th align="left">方案</th>
-<th align="left">正确性</th>
-<th align="left">索引命中情况</th>
-<th align="left">架构建议</th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left"><code>LIKE &#39;%3%&#39;</code></td>
-<td align="left"><strong>有致命缺陷</strong>：会错误匹配 <code>13</code>、<code>31</code></td>
-<td align="left">全表扫描，无法使用索引</td>
-<td align="left"><strong>严禁在生产使用</strong></td>
-</tr>
-<tr>
-<td align="left"><code>FIND_IN_SET(&#39;3&#39;, str)</code></td>
-<td align="left">精确逗号分隔匹配</td>
-<td align="left"><strong>全表扫描</strong>，导致索引彻底失效</td>
-<td align="left">仅限少量静态字典或后台离线报表</td>
-</tr>
-<tr>
-<td align="left"><strong>独立关联表 (第一范式)</strong></td>
-<td align="left">完全遵循关系数据库标准</td>
-<td align="left"><strong>高效走主键&#x2F;联合唯一索引</strong></td>
-<td align="left"><strong>生产高并发核心推荐架构</strong></td>
-</tr>
-</tbody></table>
-<hr>
-<h3 id="三、-聚合统计与-SUM-函数实操避坑"><a href="#三、-聚合统计与-SUM-函数实操避坑" class="headerlink" title="三、 聚合统计与 SUM 函数实操避坑"></a>三、 聚合统计与 SUM 函数实操避坑</h3><p>在统计汇总时，<code>SUM()</code> 函数在遇到 <code>NULL</code> 值时的行为需要特别注意：</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    dept_id,</span><br><span class="line">    <span class="built_in">COUNT</span>(id) <span class="keyword">AS</span> total_count,</span><br><span class="line">    IFNULL(<span class="built_in">SUM</span>(salary), <span class="number">0</span>) <span class="keyword">AS</span> total_salary</span><br><span class="line"><span class="keyword">FROM</span> emp</span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> dept_id;</span><br></pre></td></tr></table></figure>
-<p><img src="/images/posts/mysql-sum-01.jpeg" alt="MySQL聚合求和使用展示"></p>
-<blockquote>
-<p><strong>避坑要点</strong>：</p>
-<ol>
-<li>若全表无匹配行，<code>SUM(col)</code> 返回的是 <code>NULL</code> 而非 <code>0</code>，在 Java 中用基本类型 <code>double</code> 接收会直接抛出 <code>NullPointerException</code>，必须用包装类型或使用 <code>IFNULL(SUM(...), 0)</code> 兜底。</li>
-<li><code>SUM()</code> 会忽略 <code>NULL</code> 行，而 <code>COUNT(*)</code> 统计所有物理行。</li>
-</ol>
-</blockquote>
-<hr>
-<h3 id="四、-时间类型深度对比：DATE、DATETIME-与-TIMESTAMP"><a href="#四、-时间类型深度对比：DATE、DATETIME-与-TIMESTAMP" class="headerlink" title="四、 时间类型深度对比：DATE、DATETIME 与 TIMESTAMP"></a>四、 时间类型深度对比：<code>DATE</code>、<code>DATETIME</code> 与 <code>TIMESTAMP</code></h3><table>
-<thead>
-<tr>
-<th align="left">特性维度</th>
-<th align="left"><code>DATETIME</code></th>
-<th align="left"><code>TIMESTAMP</code></th>
-</tr>
-</thead>
-<tbody><tr>
-<td align="left"><strong>存储字节</strong></td>
-<td align="left">8 字节 (MySQL 5.6.4+ 优化为 5 字节)</td>
-<td align="left">4 字节</td>
-</tr>
-<tr>
-<td align="left"><strong>支持时间范围</strong></td>
-<td align="left"><code>1000-01-01 00:00:00</code> 到 <code>9999-12-31 23:59:59</code></td>
-<td align="left"><code>1970-01-01 00:00:01</code> 到 <code>2038-01-19 03:14:07</code> (<strong>2038年问题</strong>)</td>
-</tr>
-<tr>
-<td align="left"><strong>时区敏感性</strong></td>
-<td align="left"><strong>时区无关</strong>，存什么取什么</td>
-<td align="left"><strong>时区强相关</strong>，存储转换为 UTC，查询时根据当前连接时区转换</td>
-</tr>
-<tr>
-<td align="left"><strong>适用场景</strong></td>
-<td align="left">业务记录创建时间、订单时间、生日等</td>
-<td align="left">跨国全球化业务（需动态时区展示）</td>
-</tr>
-</tbody></table>
-<h4 id="常用时间与时间戳转换-SQL"><a href="#常用时间与时间戳转换-SQL" class="headerlink" title="常用时间与时间戳转换 SQL"></a>常用时间与时间戳转换 SQL</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 时间戳转可读时间</span></span><br><span class="line"><span class="keyword">SELECT</span> FROM_UNIXTIME(<span class="number">1697880000</span>, <span class="string">&#x27;%Y-%m-%d %H:%i:%s&#x27;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 可读时间转 Unix 时间戳</span></span><br><span class="line"><span class="keyword">SELECT</span> UNIX_TIMESTAMP(<span class="string">&#x27;2023-10-21 17:20:00&#x27;</span>);</span><br></pre></td></tr></table></figure>
-
-<hr>
-<h3 id="五、-生产数据批量治理与定时清理实操"><a href="#五、-生产数据批量治理与定时清理实操" class="headerlink" title="五、 生产数据批量治理与定时清理实操"></a>五、 生产数据批量治理与定时清理实操</h3><h4 id="1-查询结果动态增加连续行号"><a href="#1-查询结果动态增加连续行号" class="headerlink" title="1. 查询结果动态增加连续行号"></a>1. 查询结果动态增加连续行号</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> </span><br><span class="line">    (<span class="variable">@row_num</span> :<span class="operator">=</span> <span class="variable">@row_num</span> <span class="operator">+</span> <span class="number">1</span>) <span class="keyword">AS</span> row_id,</span><br><span class="line">    order_no,</span><br><span class="line">    create_time</span><br><span class="line"><span class="keyword">FROM</span> </span><br><span class="line">    t_order, </span><br><span class="line">    (<span class="keyword">SELECT</span> <span class="variable">@row_num</span> :<span class="operator">=</span> <span class="number">0</span>) <span class="keyword">AS</span> init</span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> </span><br><span class="line">    create_time <span class="keyword">DESC</span>;</span><br></pre></td></tr></table></figure>
-
-<h4 id="2-查看当前库表总数"><a href="#2-查看当前库表总数" class="headerlink" title="2. 查看当前库表总数"></a>2. 查看当前库表总数</h4><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="built_in">COUNT</span>(<span class="operator">*</span>) <span class="keyword">AS</span> total_tables, table_schema </span><br><span class="line"><span class="keyword">FROM</span> information_schema.TABLES </span><br><span class="line"><span class="keyword">WHERE</span> table_schema <span class="operator">=</span> <span class="string">&#x27;my_business_db&#x27;</span> </span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> table_schema;</span><br></pre></td></tr></table></figure>
-
-<h4 id="3-生产分批删除历史冷数据-防大事务锁表"><a href="#3-生产分批删除历史冷数据-防大事务锁表" class="headerlink" title="3. 生产分批删除历史冷数据 (防大事务锁表)"></a>3. 生产分批删除历史冷数据 (防大事务锁表)</h4><p>严禁在生产单次执行 <code>DELETE FROM t_log WHERE create_time &lt; &#39;2023-01-01&#39;</code>（会锁死 InnoDB Buffer Pool，产生巨额 Undo Log 并导致从库严重延迟）。必须采用分批限制删除：</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 推荐分批循环删除，单次批量限制 5000 条</span></span><br><span class="line"><span class="keyword">DELETE</span> <span class="keyword">FROM</span> t_access_log </span><br><span class="line"><span class="keyword">WHERE</span> create_time <span class="operator">&lt;</span> DATE_SUB(CURDATE(), <span class="type">INTERVAL</span> <span class="number">90</span> <span class="keyword">DAY</span>) </span><br><span class="line">LIMIT <span class="number">5000</span>;</span><br></pre></td></tr></table></figure>
-
+          <p class="post-auto-excerpt">在企业级业务系统演进中，业务需求往往远超出常规的单表 CRUD。面对诸如按月连续日历报表补全、逗号分隔多对多查询、时区格式转化、海量数据定时分批归档等复杂挑战，具备深厚的 SQL 架构设计功底与调优经验是资深后端工程师的核心竞争力。本文精选生产实战中高频出现的复杂 SQL 解决方案。</p>
+          <!--noindex-->
+            <div class="post-button">
+              <a class="btn" href="/2023/08/15/MySQL%20%E9%AB%98%E7%BA%A7%E5%BC%80%E5%8F%91%E5%AE%9E%E6%88%98%EF%BC%9A%E5%A4%8D%E6%9D%82%20SQL%20%E6%8A%80%E5%B7%A7%E3%80%81%E6%97%B6%E5%BA%8F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%E4%B8%8E%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BB%B4%E6%8A%A4/#more" rel="contents">
+                阅读全文 &raquo;
+              </a>
+            </div>
+          <!--/noindex-->
+        
       
     </div>
 
@@ -1660,6 +1617,20 @@
     </span>
     <span class="author" itemprop="copyrightHolder">大放厥词成</span>
   </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">58k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">3:13</span>
+  </span>
+</div>
   <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/muse/" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
   </div>
 
@@ -1677,6 +1648,7 @@
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
   </div>
+  <div class="reading-progress-bar"></div>
 
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
