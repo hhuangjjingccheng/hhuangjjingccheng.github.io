@@ -18,12 +18,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在现代化微服务与大数据体系中，Elasticsearch (ES) 作为分布式搜索与分析引擎的核心标杆，广泛应用于站内全文检索、商品多维度过滤、海量日志汇聚（ELK&#x2F;EFK 架构）等关键业务场景。本文基于 Docker 容器化技术，详细记录单节点 Elasticsearch 7.7.0 的标准化部署、堆内存控制、elasticsearch-head 插件跨域排障以及 IK 中文分词器的集">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障">
-<meta property="og:url" content="https://hhuangjjingccheng.github.io/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/index.html">
+<meta property="og:url" content="https://dfjjc.jgongling.top/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在现代化微服务与大数据体系中，Elasticsearch (ES) 作为分布式搜索与分析引擎的核心标杆，广泛应用于站内全文检索、商品多维度过滤、海量日志汇聚（ELK&#x2F;EFK 架构）等关键业务场景。本文基于 Docker 容器化技术，详细记录单节点 Elasticsearch 7.7.0 的标准化部署、堆内存控制、elasticsearch-head 插件跨域排障以及 IK 中文分词器的集">
 <meta property="og:locale" content="zh_CN">
@@ -38,10 +38,10 @@
 <meta name="twitter:card" content="summary">
 
 
-<link rel="canonical" href="https://hhuangjjingccheng.github.io/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/">
+<link rel="canonical" href="https://dfjjc.jgongling.top/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/","path":"2023/12/15/Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障/","title":"Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://dfjjc.jgongling.top/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/","path":"2023/12/15/Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障/","title":"Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>Elasticsearch 7.x 生产级容器化部署、IK 中文分词器集成与跨域排障 | 你好@世界</title>
@@ -204,7 +204,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/">
+    <link itemprop="mainEntityOfPage" href="https://dfjjc.jgongling.top/2023/12/15/Elasticsearch%207.x%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81IK%20%E4%B8%AD%E6%96%87%E5%88%86%E8%AF%8D%E5%99%A8%E9%9B%86%E6%88%90%E4%B8%8E%E8%B7%A8%E5%9F%9F%E6%8E%92%E9%9A%9C/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">

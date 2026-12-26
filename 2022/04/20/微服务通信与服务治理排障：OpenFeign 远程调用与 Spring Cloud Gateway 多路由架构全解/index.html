@@ -18,12 +18,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在微服务分布式架构中，RPC 服务间远程调用（OpenFeign）与边缘 API 网关（Spring Cloud Gateway）构成了服务交互的南北向与东西向流量枢纽。但在生产环境多模块工程落地时，常常遭遇 Bean 自动装配缺失、远程调用 404、网关动态路由失效或 Swagger 文档聚合冲突等问题。本文结合典型生产故障案例进行深入剖析与架构解耦。  一、 OpenFeign 核心架构与原理">
 <meta property="og:type" content="article">
 <meta property="og:title" content="微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解">
-<meta property="og:url" content="https://hhuangjjingccheng.github.io/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/index.html">
+<meta property="og:url" content="https://dfjjc.jgongling.top/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在微服务分布式架构中，RPC 服务间远程调用（OpenFeign）与边缘 API 网关（Spring Cloud Gateway）构成了服务交互的南北向与东西向流量枢纽。但在生产环境多模块工程落地时，常常遭遇 Bean 自动装配缺失、远程调用 404、网关动态路由失效或 Swagger 文档聚合冲突等问题。本文结合典型生产故障案例进行深入剖析与架构解耦。  一、 OpenFeign 核心架构与原理">
 <meta property="og:locale" content="zh_CN">
@@ -38,10 +38,10 @@
 <meta name="twitter:card" content="summary">
 
 
-<link rel="canonical" href="https://hhuangjjingccheng.github.io/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/">
+<link rel="canonical" href="https://dfjjc.jgongling.top/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/","path":"2022/04/20/微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解/","title":"微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://dfjjc.jgongling.top/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/","path":"2022/04/20/微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解/","title":"微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>微服务通信与服务治理排障：OpenFeign 远程调用与 Spring Cloud Gateway 多路由架构全解 | 你好@世界</title>
@@ -204,7 +204,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/">
+    <link itemprop="mainEntityOfPage" href="https://dfjjc.jgongling.top/2022/04/20/%E5%BE%AE%E6%9C%8D%E5%8A%A1%E9%80%9A%E4%BF%A1%E4%B8%8E%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86%E6%8E%92%E9%9A%9C%EF%BC%9AOpenFeign%20%E8%BF%9C%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E%20Spring%20Cloud%20Gateway%20%E5%A4%9A%E8%B7%AF%E7%94%B1%E6%9E%B6%E6%9E%84%E5%85%A8%E8%A7%A3/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -360,9 +360,9 @@
   <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
-              <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" rel="tag"># 故障排查</a>
-              <a href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag"># 微服务</a>
               <a href="/tags/Spring-Cloud/" rel="tag"># Spring Cloud</a>
+              <a href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag"># 微服务</a>
+              <a href="/tags/%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5/" rel="tag"># 故障排查</a>
               <a href="/tags/Feign/" rel="tag"># Feign</a>
               <a href="/tags/Gateway/" rel="tag"># Gateway</a>
           </div>

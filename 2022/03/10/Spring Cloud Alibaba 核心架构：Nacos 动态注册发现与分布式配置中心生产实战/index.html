@@ -18,12 +18,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在微服务架构从 Netflix OSS（Eureka、Config）向 Spring Cloud Alibaba 生态演进的过程中，Nacos（Dynamic Naming and Configuration Service） 凭借高并发、低延迟、服务发现与动态配置二合一的优秀特性，成为了国内企业微服务中台的首选组件。本文从高级开发与运维视角，深入解析 Nacos 架构原理、生产部署与高频排坑技巧">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战">
-<meta property="og:url" content="https://hhuangjjingccheng.github.io/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/index.html">
+<meta property="og:url" content="https://dfjjc.jgongling.top/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在微服务架构从 Netflix OSS（Eureka、Config）向 Spring Cloud Alibaba 生态演进的过程中，Nacos（Dynamic Naming and Configuration Service） 凭借高并发、低延迟、服务发现与动态配置二合一的优秀特性，成为了国内企业微服务中台的首选组件。本文从高级开发与运维视角，深入解析 Nacos 架构原理、生产部署与高频排坑技巧">
 <meta property="og:locale" content="zh_CN">
@@ -38,10 +38,10 @@
 <meta name="twitter:card" content="summary">
 
 
-<link rel="canonical" href="https://hhuangjjingccheng.github.io/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/">
+<link rel="canonical" href="https://dfjjc.jgongling.top/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/","path":"2022/03/10/Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战/","title":"Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://dfjjc.jgongling.top/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/","path":"2022/03/10/Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战/","title":"Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>Spring Cloud Alibaba 核心架构：Nacos 动态注册发现与分布式配置中心生产实战 | 你好@世界</title>
@@ -204,7 +204,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/">
+    <link itemprop="mainEntityOfPage" href="https://dfjjc.jgongling.top/2022/03/10/Spring%20Cloud%20Alibaba%20%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%EF%BC%9ANacos%20%E5%8A%A8%E6%80%81%E6%B3%A8%E5%86%8C%E5%8F%91%E7%8E%B0%E4%B8%8E%E5%88%86%E5%B8%83%E5%BC%8F%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E7%94%9F%E4%BA%A7%E5%AE%9E%E6%88%98/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
@@ -368,9 +368,9 @@
   <!-- ad-slot:after-reward:end -->
 
           <div class="post-tags">
-              <a href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag"># 微服务</a>
               <a href="/tags/Spring-Cloud/" rel="tag"># Spring Cloud</a>
               <a href="/tags/Nacos/" rel="tag"># Nacos</a>
+              <a href="/tags/%E5%BE%AE%E6%9C%8D%E5%8A%A1/" rel="tag"># 微服务</a>
               <a href="/tags/%E6%9C%8D%E5%8A%A1%E6%B2%BB%E7%90%86/" rel="tag"># 服务治理</a>
               <a href="/tags/%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83/" rel="tag"># 配置中心</a>
           </div>

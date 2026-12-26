@@ -18,12 +18,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="在应对高度动态的 JSON 文档结构、物联网（IoT）时序采集、非结构化业务事件存储等场景时，MongoDB 作为领先的 NoSQL 文档型数据库，展现出了极高的伸缩性与开发灵活性。本文系统梳理 MongoDB 容器化部署、生产级基于角色访问控制（RBAC）权限划分，以及解决“客户端连接无法查询数据”的避坑实战。  一、 Docker 生产环境容器化部署12345# 1. 查找并拉取官方镜像doc">
 <meta property="og:type" content="article">
 <meta property="og:title" content="MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践">
-<meta property="og:url" content="https://hhuangjjingccheng.github.io/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/index.html">
+<meta property="og:url" content="https://dfjjc.jgongling.top/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="在应对高度动态的 JSON 文档结构、物联网（IoT）时序采集、非结构化业务事件存储等场景时，MongoDB 作为领先的 NoSQL 文档型数据库，展现出了极高的伸缩性与开发灵活性。本文系统梳理 MongoDB 容器化部署、生产级基于角色访问控制（RBAC）权限划分，以及解决“客户端连接无法查询数据”的避坑实战。  一、 Docker 生产环境容器化部署12345# 1. 查找并拉取官方镜像doc">
 <meta property="og:locale" content="zh_CN">
@@ -38,10 +38,10 @@
 <meta name="twitter:card" content="summary">
 
 
-<link rel="canonical" href="https://hhuangjjingccheng.github.io/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/">
+<link rel="canonical" href="https://dfjjc.jgongling.top/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/","path":"2024/07/10/MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践/","title":"MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://dfjjc.jgongling.top/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/","path":"2024/07/10/MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践/","title":"MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>MongoDB 生产级容器化部署、RBAC 角色权限体系与 Spring Data 整合实践 | 你好@世界</title>
@@ -204,7 +204,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/">
+    <link itemprop="mainEntityOfPage" href="https://dfjjc.jgongling.top/2024/07/10/MongoDB%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2%E3%80%81RBAC%20%E8%A7%92%E8%89%B2%E6%9D%83%E9%99%90%E4%BD%93%E7%B3%BB%E4%B8%8E%20Spring%20Data%20%E6%95%B4%E5%90%88%E5%AE%9E%E8%B7%B5/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">

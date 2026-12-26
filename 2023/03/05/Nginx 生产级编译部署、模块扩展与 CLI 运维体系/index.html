@@ -18,27 +18,27 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
 
-<script class="next-config" data-name="main" type="application/json">{"hostname":"hhuangjjingccheng.github.io","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+<script class="next-config" data-name="main" type="application/json">{"hostname":"dfjjc.jgongling.top","root":"/","images":"/images","scheme":"Muse","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"waline","storage":true,"lazyload":false,"nav":null,"activeClass":"waline"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
     <meta name="description" content="Nginx 凭借轻量级、事件驱动的异步非阻塞架构（Epoll 模型），在抗并发、反向代理、静态资源分发和高可用负载均衡场景中无可匹敌。本文系统性梳理在 Ubuntu &#x2F; CentOS 生产服务器环境下编译安装 Nginx，剖析核心配置文件结构，并通过真实截图详解 CLI 常用运维命令。  一、 编译环境准备与源码安装1. 基础依赖安装 (Ubuntu 环境)123# 安装编译工具链及必要">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Nginx 生产级编译部署、模块扩展与 CLI 运维体系">
-<meta property="og:url" content="https://hhuangjjingccheng.github.io/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/index.html">
+<meta property="og:url" content="https://dfjjc.jgongling.top/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/index.html">
 <meta property="og:site_name" content="你好@世界">
 <meta property="og:description" content="Nginx 凭借轻量级、事件驱动的异步非阻塞架构（Epoll 模型），在抗并发、反向代理、静态资源分发和高可用负载均衡场景中无可匹敌。本文系统性梳理在 Ubuntu &#x2F; CentOS 生产服务器环境下编译安装 Nginx，剖析核心配置文件结构，并通过真实截图详解 CLI 常用运维命令。  一、 编译环境准备与源码安装1. 基础依赖安装 (Ubuntu 环境)123# 安装编译工具链及必要">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-01.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-02.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-03.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-04.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-05.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-01.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-02.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-03.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-04.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-05.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-06.png">
-<meta property="og:image" content="https://hhuangjjingccheng.github.io/images/posts/nginx-conf-07.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-01.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-02.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-03.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-04.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-05.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-01.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-02.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-03.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-04.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-05.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-06.png">
+<meta property="og:image" content="https://dfjjc.jgongling.top/images/posts/nginx-conf-07.png">
 <meta property="article:published_time" content="2023-03-05T03:30:00.000Z">
 <meta property="article:modified_time" content="2026-10-21T07:17:31.297Z">
 <meta property="article:author" content="大放厥词成">
@@ -48,13 +48,13 @@
 <meta property="article:tag" content="运维命令">
 <meta property="article:tag" content="配置文件">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://hhuangjjingccheng.github.io/images/posts/linux-ops-cmd-01.png">
+<meta name="twitter:image" content="https://dfjjc.jgongling.top/images/posts/linux-ops-cmd-01.png">
 
 
-<link rel="canonical" href="https://hhuangjjingccheng.github.io/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/">
+<link rel="canonical" href="https://dfjjc.jgongling.top/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hhuangjjingccheng.github.io/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/","path":"2023/03/05/Nginx 生产级编译部署、模块扩展与 CLI 运维体系/","title":"Nginx 生产级编译部署、模块扩展与 CLI 运维体系"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://dfjjc.jgongling.top/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/","path":"2023/03/05/Nginx 生产级编译部署、模块扩展与 CLI 运维体系/","title":"Nginx 生产级编译部署、模块扩展与 CLI 运维体系"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
 <title>Nginx 生产级编译部署、模块扩展与 CLI 运维体系 | 你好@世界</title>
@@ -217,7 +217,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
-    <link itemprop="mainEntityOfPage" href="https://hhuangjjingccheng.github.io/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/">
+    <link itemprop="mainEntityOfPage" href="https://dfjjc.jgongling.top/2023/03/05/Nginx%20%E7%94%9F%E4%BA%A7%E7%BA%A7%E7%BC%96%E8%AF%91%E9%83%A8%E7%BD%B2%E3%80%81%E6%A8%A1%E5%9D%97%E6%89%A9%E5%B1%95%E4%B8%8E%20CLI%20%E8%BF%90%E7%BB%B4%E4%BD%93%E7%B3%BB/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/images/avatar.gif">
