@@ -1384,7 +1384,7 @@ pre code {
   vertical-align: middle;
 }
 .links-of-author a::before {
-  background: #1cb8dd;
+  background: #ffe0c6;
   display: inline-block;
   margin-right: 3px;
   transform: translateY(-2px);
@@ -3406,30 +3406,20 @@ html.ad-closed-right_rail .blog-ad-right-rail {
     display: flex;
     width: calc(50% - 350px - 14px);
   }
-}
-@media (min-width: 1200px) {
-  .blog-ad-right-rail {
-    width: calc(50% - 400px - 14px);
-  }
-}
-@media (min-width: 1200px) and (max-width: 1399px) {
   body.sidebar-active .blog-ad-right-rail {
     opacity: 0;
     transform: translateX(100%);
     pointer-events: none;
   }
 }
-@media (min-width: 1400px) {
-  body.sidebar-active .blog-ad-right-rail {
-    width: calc(50% - 560px - 14px);
+@media (min-width: 1200px) {
+  .blog-ad-right-rail {
+    width: calc(50% - 400px - 14px);
   }
 }
 @media (min-width: 1600px) {
   .blog-ad-right-rail {
     width: calc(50% - 450px - 14px);
-  }
-  body.sidebar-active .blog-ad-right-rail {
-    width: calc(50% - 610px - 14px);
   }
 }
 :root {
